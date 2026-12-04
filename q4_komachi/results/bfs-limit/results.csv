@@ -1,0 +1,2 @@
+algorithm,closed,concat,decimals,epsilon,factorial_max,heuristic,kind,memory_mib,n,pdb_cost,round_places,seconds_limit,status,expanded,generated,max_open,iterations,rejected,pdb_seconds,seconds,peak_mib,json
+bfs,True,9,True,1e-06,10,none,search,40.0,6,2,12,5.0,memory_limit,7003,31601,17583,1,0,0.0,0.07820674998220056,40.0,case-7733236f92aee718.json

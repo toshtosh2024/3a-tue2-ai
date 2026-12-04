@@ -1,0 +1,5 @@
+image,n_triangles,method,seed,requested_evals,actual_evals,image_path,genotype_path,best_err
+chelsea,20,lamarck_ga,0,1000,1060,snapshots/chelsea_N20_lamarck_ga_seed0_at1000.png,genotypes/chelsea_N20_lamarck_ga_seed0_at1000.json,0.07815321534872055
+chelsea,20,lamarck_ga,0,10000,10076,snapshots/chelsea_N20_lamarck_ga_seed0_at10000.png,genotypes/chelsea_N20_lamarck_ga_seed0_at10000.json,0.06593792140483856
+chelsea,20,lamarck_ga,0,100000,100040,snapshots/chelsea_N20_lamarck_ga_seed0_at100000.png,genotypes/chelsea_N20_lamarck_ga_seed0_at100000.json,0.06121557205915451
+chelsea,20,lamarck_ga,0,250000,250000,snapshots/chelsea_N20_lamarck_ga_seed0_at250000.png,genotypes/chelsea_N20_lamarck_ga_seed0_at250000.json,0.059139054268598557

@@ -1,0 +1,7 @@
+image,pair_variant,mode,seed,best_err,source_a_err,total_evals,elapsed_sec,image_path
+astronaut,recolor,shape_frozen_refit,0,0.06487216800451279,0.07122867554426193,40000,2.491159494002204,images_e5b/astronaut_recolor_shape_frozen_refit_seed0.png
+astronaut,recolor,warm_start_full,0,0.06325435638427734,0.07122867554426193,40000,3.4337391320004826,images_e5b/astronaut_recolor_warm_start_full_seed0.png
+astronaut,recolor,scratch,0,0.07185204327106476,0.07122867554426193,40000,3.581991930001095,images_e5b/astronaut_recolor_scratch_seed0.png
+astronaut,shift_recolor,shape_frozen_refit,0,0.09278583526611328,0.07122867554426193,40000,2.465707890998601,images_e5b/astronaut_shift_recolor_shape_frozen_refit_seed0.png
+astronaut,shift_recolor,warm_start_full,0,0.062189456075429916,0.07122867554426193,40000,4.004208328002278,images_e5b/astronaut_shift_recolor_warm_start_full_seed0.png
+astronaut,shift_recolor,scratch,0,0.0690121054649353,0.07122867554426193,40000,3.5992487779985822,images_e5b/astronaut_shift_recolor_scratch_seed0.png

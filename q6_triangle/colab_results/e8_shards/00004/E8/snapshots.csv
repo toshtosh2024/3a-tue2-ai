@@ -1,0 +1,5 @@
+image,n_triangles,method,seed,requested_evals,actual_evals,image_path,genotype_path,best_err
+astronaut,100,standard_ga,0,1000,1016,snapshots/astronaut_N100_standard_ga_seed0_at1000.png,genotypes/astronaut_N100_standard_ga_seed0_at1000.json,0.21168860793113708
+astronaut,100,standard_ga,0,10000,10064,snapshots/astronaut_N100_standard_ga_seed0_at10000.png,genotypes/astronaut_N100_standard_ga_seed0_at10000.json,0.11765991896390915
+astronaut,100,standard_ga,0,100000,100076,snapshots/astronaut_N100_standard_ga_seed0_at100000.png,genotypes/astronaut_N100_standard_ga_seed0_at100000.json,0.05845193192362785
+astronaut,100,standard_ga,0,250000,250000,snapshots/astronaut_N100_standard_ga_seed0_at250000.png,genotypes/astronaut_N100_standard_ga_seed0_at250000.json,0.047909438610076904

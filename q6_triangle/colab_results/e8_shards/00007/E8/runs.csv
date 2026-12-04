@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+chelsea,20,lamarck_ga,0,0.059139054268598557,250000,1436.0692649619996,genotypes/chelsea_N20_lamarck_ga_seed0.json,highres/chelsea_N20_lamarck_ga_seed0.png,0.05913905054330826,0.006519284099340439,0.08600957691669464,0.2787036895751953,21.85800092730726

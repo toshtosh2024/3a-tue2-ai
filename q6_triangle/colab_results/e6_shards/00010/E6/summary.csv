@@ -1,0 +1,2 @@
+image,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+geometric,baldwin_ga,0.07637570798397064,,0.07637570798397064,,0.016039561480283737,,0.1791282594203949,,0.18248435854911804,,17.948075094493834,,407.34169031400234,

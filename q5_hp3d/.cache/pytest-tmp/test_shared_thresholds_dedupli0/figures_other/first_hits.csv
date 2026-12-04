@@ -1,0 +1,5 @@
+name,settings,algorithm,seed,run_id,threshold,source,hit,evals,seconds,generation
+easy20,easy20_evals_3954ca9067_t-11,partial,0,easy20-partial-0,-10,E*,1,11,1.1,1
+easy20,easy20_evals_3954ca9067_t-11,partial,0,easy20-partial-0,-9,E*+1,1,11,1.1,1
+easy20,easy20_evals_3954ca9067_t-11,partial,0,easy20-partial-0,-8,E*+2,1,11,1.1,1
+easy20,easy20_evals_3954ca9067_t-11,partial,0,easy20-partial-0,-11,specified,0,,,

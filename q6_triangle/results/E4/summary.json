@@ -1,0 +1,11 @@
+{
+  "experiment": "E4",
+  "lambdas": [
+    0.0,
+    0.0005,
+    0.002
+  ],
+  "n_max": 45,
+  "metric": "l1",
+  "budget": 360
+}

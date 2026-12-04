@@ -1,0 +1,5 @@
+﻿subject,model,matched,correct_left,correct_right,accuracy_left,accuracy_right,delta_right_minus_left
+gpt56-luna,gpt-5.6-luna,95,88,95,0.9263157894736842,1.0,0.07368421052631578
+gpt6-luna,gpt-6-luna,95,87,95,0.9157894736842105,1.0,0.08421052631578947
+gpt62-astra,gpt-6.2-astra,22,22,22,1.0,1.0,0.0
+gpt62-sol,gpt-6.2-sol,95,95,95,1.0,1.0,0.0

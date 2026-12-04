@@ -1,0 +1,5 @@
+name,settings,algorithm,threshold,source,runs,hits,success_rate,best_E_mean,best_E_sd,best_E_median,best_E_min,hit_evals_median,hit_generation_median,hit_seconds_median,run_seconds_median
+easy20,easy20_evals_3954ca9067_t-11,partial,-10,E*,1,1,1.0,-10.0,,-10.0,-10,11.0,1.0,1.1,1.1
+easy20,easy20_evals_3954ca9067_t-11,partial,-9,E*+1,1,1,1.0,-10.0,,-10.0,-10,11.0,1.0,1.1,1.1
+easy20,easy20_evals_3954ca9067_t-11,partial,-8,E*+2,1,1,1.0,-10.0,,-10.0,-10,11.0,1.0,1.1,1.1
+easy20,easy20_evals_3954ca9067_t-11,partial,-11,specified,1,0,0.0,-10.0,,-10.0,-10,,,,1.1

@@ -1,0 +1,12 @@
+name,settings,algorithm,threshold,source,runs,hits,success_rate,best_E_mean,best_E_sd,best_E_median,best_E_min,hit_evals_median,hit_generation_median,hit_seconds_median,run_seconds_median
+easy20,easy20_evals_3954ca9067_t-11,darwin,-10,E*,2,0,0.0,-7.0,1.4142135623730951,-7.0,-8,,,,1.6
+easy20,easy20_evals_3954ca9067_t-11,darwin,-9,E*+1,2,0,0.0,-7.0,1.4142135623730951,-7.0,-8,,,,1.6
+easy20,easy20_evals_3954ca9067_t-11,darwin,-8,E*+2,2,1,0.5,-7.0,1.4142135623730951,-7.0,-8,21.0,2.0,2.1,1.6
+easy20,easy20_evals_3954ca9067_t-11,darwin,-11,specified,2,0,0.0,-7.0,1.4142135623730951,-7.0,-8,,,,1.6
+easy20,easy20_evals_3954ca9067_t-11,lamarck,-10,E*,1,0,0.0,-9.0,,-9.0,-9,,,,1.1
+easy20,easy20_evals_3954ca9067_t-11,lamarck,-9,E*+1,1,1,1.0,-9.0,,-9.0,-9,11.0,1.0,1.1,1.1
+easy20,easy20_evals_3954ca9067_t-11,lamarck,-8,E*+2,1,1,1.0,-9.0,,-9.0,-9,11.0,1.0,1.1,1.1
+easy20,easy20_evals_3954ca9067_t-11,lamarck,-11,specified,1,0,0.0,-9.0,,-9.0,-9,,,,1.1
+UM48,UM48_evals_3954ca9067_tNone,baldwin,-7,E*,1,1,1.0,-7.0,,-7.0,-7,11.0,1.0,1.1,1.1
+UM48,UM48_evals_3954ca9067_tNone,baldwin,-6,E*+1,1,1,1.0,-7.0,,-7.0,-7,11.0,1.0,1.1,1.1
+UM48,UM48_evals_3954ca9067_tNone,baldwin,-5,E*+2,1,1,1.0,-7.0,,-7.0,-7,11.0,1.0,1.1,1.1

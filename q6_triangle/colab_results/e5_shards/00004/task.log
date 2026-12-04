@@ -1,0 +1,9 @@
+COMMAND: /usr/bin/python3 /content/q6_triangle/run_exp.py --exp E5a --out-dir /content/q6_triangle/results/production/.parallel/E5-20261204-011117-97c45d05/shards/00004 --images astronaut --seeds 0 --device cuda --compile on --compile-mode default --size 128 --budget 40000 --pop-size 80 --n-triangles 50 --metric l1 --mut-rate 0.12 --mut-mode one_triangle --replacement plus --sigma 0.1 --ssaa 1 --e2-sweeps pop mut n_tri --e2-pop-list 20 50 100 200 --e2-n-list 10 25 50 100 200 --e4-lambdas 0.0 5e-05 0.00015 0.0005 0.0015 0.004 --e4-n-max 120 --e5-n-list 100 --e5-noises gaussian_0.1 --e6-methods darwin_ga adam_soft baldwin_ga lamarck_ga --e8-budget 300000 --e8-n-list 20 50 100 --e8-methods standard_ga lamarck_ga --e8-crossover spatial --e8-snapshots 1000 10000 100000 --e8-highres-size 512 --e8-local-steps 4 --e8-local-top-k 4 --e8-local-lr 0.04 --e8-log-interval 20
+RETURN CODE: 0
+
+STDOUT
+[E5a] image=astronaut noise=gaussian_0.1 N=100 seed=0
+[DONE] Completed ['E5a'] on device=cuda in 153.92s -> /content/q6_triangle/results/production/.parallel/E5-20261204-011117-97c45d05/shards/00004
+
+
+STDERR

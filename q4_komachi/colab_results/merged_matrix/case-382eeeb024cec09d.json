@@ -1,0 +1,27 @@
+{
+  "config": {
+    "algorithm": "ida",
+    "closed": true,
+    "concat": 9,
+    "decimals": true,
+    "epsilon": 1e-05,
+    "factorial_max": 10,
+    "heuristic": "h2",
+    "kind": "search",
+    "memory_mib": 4096.0,
+    "n": 4,
+    "pdb_cost": 2,
+    "round_places": 12,
+    "seconds_limit": 30.0
+  },
+  "status": "exhausted",
+  "expanded": 25499,
+  "generated": 46258,
+  "max_open": 28,
+  "iterations": 7,
+  "rejected": 0,
+  "pdb_seconds": 0.0,
+  "solution": null,
+  "seconds": 0.851531910999995,
+  "peak_mib": 22.359375
+}

@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+geometric,50,standard_ga,0,0.014357812702655792,250000,70.977172556999,genotypes/geometric_N50_standard_ga_seed0.json,highres/geometric_N50_standard_ga_seed0.png,0.014357811771333218,0.0016373785911127925,0.03884398192167282,0.04352559149265289,27.85850892352691

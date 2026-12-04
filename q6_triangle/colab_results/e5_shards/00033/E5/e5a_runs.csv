@@ -1,0 +1,2 @@
+image,noise,seed,n_triangles,train_err,test_err,test_psnr,total_evals,elapsed_sec,image_path
+geometric,salt_pepper,0,25,0.0875987634062767,0.040436554700136185,21.892677056068646,40000,16.90509641799872,images_e5a/geometric_salt_pepper_N25_seed0.png

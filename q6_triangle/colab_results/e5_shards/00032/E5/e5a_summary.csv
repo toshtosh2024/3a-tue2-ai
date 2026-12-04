@@ -1,0 +1,2 @@
+image,noise,n_triangles,train_err_mean,train_err_std,test_err_mean,test_err_std,test_psnr_mean,test_psnr_std,elapsed_sec_mean,elapsed_sec_std
+geometric,salt_pepper,10,0.11243188381195068,,0.06778295338153839,,16.791619880603978,,12.273480244002712,

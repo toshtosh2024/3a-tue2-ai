@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+astronaut,100,standard_ga,0,0.047909438610076904,250000,238.0531852669992,genotypes/astronaut_N100_standard_ga_seed0.json,highres/astronaut_N100_standard_ga_seed0.png,0.047909438610076904,0.006751898676156998,0.07352251559495926,0.15889959037303925,21.705740836685507

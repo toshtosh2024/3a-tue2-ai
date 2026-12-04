@@ -1,0 +1,10 @@
+name,settings,algorithm,condition,budget,target,target_source,runs,hits,success_rate,best_E_mean,best_E_sd,best_E_median,best_E_min,hit_evals_median,hit_generation_median,hit_seconds_median,run_seconds_median,specified_E,E_star,specified_rate,star_rate,star_hit_evals_median
+UM48,UM48_evals_e033ead39e_tNone,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.1",evals,-31,empirical,5,2,0.4,-29.8,1.0954451150103321,-29.0,-31,461482.0,7.0,10.697423399999934,22.989274337000097,,-31,,0.4,461482.0
+UM48,UM48_evals_9b052fc1d8_tNone,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.25",evals,-31,empirical,5,4,0.8,-30.8,0.4472135954999579,-31.0,-31,768254.5,12.5,17.663174850999894,23.127647421999427,,-31,,0.8,768254.5
+UM48,UM48_evals_7856509ecd_tNone,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.5",evals,-31,empirical,5,1,0.2,-30.2,0.4472135954999579,-30.0,-31,834149.0,15.0,19.45067594899956,23.518990557000507,,-31,,0.2,834149.0
+H1,H1_evals_e033ead39e_t-32,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.1",evals,-32,specified,5,1,0.2,-30.4,1.3416407864998738,-31.0,-32,824147.0,14.0,19.588889792999908,22.68498465599987,-32,-32,0.2,0.2,824147.0
+H1,H1_evals_9b052fc1d8_t-32,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.25",evals,-32,specified,5,0,0.0,-29.2,0.4472135954999579,-29.0,-30,,,,22.933866272999694,-32,-32,0.0,0.0,
+H1,H1_evals_7856509ecd_t-32,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.5",evals,-32,specified,5,0,0.0,-29.8,0.4472135954999579,-30.0,-30,,,,23.524490771000274,-32,-32,0.0,0.0,
+H8,H8_evals_e033ead39e_t-31,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.1",evals,-31,specified,5,0,0.0,-28.4,0.5477225575051661,-28.0,-29,,,,19.702814269000555,-31,-30,0.0,0.0,
+H8,H8_evals_9b052fc1d8_t-31,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.25",evals,-31,specified,5,0,0.0,-28.6,0.5477225575051661,-29.0,-29,,,,20.516736434999984,-31,-30,0.0,0.0,
+H8,H8_evals_7856509ecd_t-31,partial,"evals=1000000, pop=100, steps=32, ε=0.001, wb=0.5",evals,-31,specified,5,0,0.0,-29.0,0.0,-29.0,-29,,,,20.966067165999448,-31,-30,0.0,0.0,

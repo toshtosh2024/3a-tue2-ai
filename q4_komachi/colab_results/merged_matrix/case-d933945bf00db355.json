@@ -1,0 +1,27 @@
+{
+  "config": {
+    "algorithm": "wa2",
+    "closed": true,
+    "concat": 9,
+    "decimals": true,
+    "epsilon": 1e-06,
+    "factorial_max": 10,
+    "heuristic": "h2",
+    "kind": "search",
+    "memory_mib": 4096.0,
+    "n": 6,
+    "pdb_cost": 2,
+    "round_places": 12,
+    "seconds_limit": 30.0
+  },
+  "status": "time_limit",
+  "expanded": 1115409,
+  "generated": 2425456,
+  "max_open": 28782,
+  "iterations": 1,
+  "rejected": 0,
+  "pdb_seconds": 0.0,
+  "solution": null,
+  "seconds": 30.00009592000015,
+  "peak_mib": 374.41015625
+}

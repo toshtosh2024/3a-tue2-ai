@@ -1,0 +1,7 @@
+image,pair_variant,mode,best_err_mean,best_err_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,recolor,shape_frozen_refit,0.06487216800451279,,2.491159494002204,
+astronaut,recolor,warm_start_full,0.06325435638427734,,3.4337391320004826,
+astronaut,recolor,scratch,0.07185204327106476,,3.581991930001095,
+astronaut,shift_recolor,shape_frozen_refit,0.09278583526611328,,2.465707890998601,
+astronaut,shift_recolor,warm_start_full,0.062189456075429916,,4.004208328002278,
+astronaut,shift_recolor,scratch,0.0690121054649353,,3.5992487779985822,

@@ -1,0 +1,7 @@
+{
+  "experiment": "E2",
+  "size": 64,
+  "budget": 320,
+  "metric": "l1",
+  "n_runs": 5
+}

@@ -1,0 +1,38 @@
+{
+  "config": {
+    "algorithm": "ida",
+    "closed": true,
+    "concat": 9,
+    "decimals": true,
+    "epsilon": 1e-06,
+    "factorial_max": 10,
+    "heuristic": "h3",
+    "kind": "search",
+    "memory_mib": 4096.0,
+    "n": 7,
+    "pdb_cost": 2,
+    "round_places": 12,
+    "seconds_limit": 30.0
+  },
+  "status": "found",
+  "expanded": 351891,
+  "generated": 439506,
+  "max_open": 145,
+  "iterations": 2,
+  "rejected": 0,
+  "pdb_seconds": 0.13500653999994938,
+  "solution": {
+    "expr": "((1-(2/(3-(4-(5!/.6)))))/.7)",
+    "fraction": "1970/1393",
+    "decimal": "1.4142139267767408470926058865757358219669777458722",
+    "error": "3.6440364579829091716236603774339730587049527016086E-7",
+    "digits": 7,
+    "complexity": 9,
+    "depth": 6,
+    "length": 28,
+    "beauty": 9.628,
+    "g": 7
+  },
+  "seconds": 9.183943580000005,
+  "peak_mib": 126.4375
+}

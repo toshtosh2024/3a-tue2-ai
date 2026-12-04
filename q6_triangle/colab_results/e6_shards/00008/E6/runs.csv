@@ -1,0 +1,2 @@
+image,method,seed,best_err,total_evals,elapsed_sec,image_path,l1,l2,lab,ssim,psnr
+geometric,darwin_ga,0,0.05247517675161362,20000,16.79220973399788,images/geometric_darwin_ga_seed0.png,0.05247517675161362,0.008931107819080353,0.13727188110351562,0.1515299677848816,20.490946676654126

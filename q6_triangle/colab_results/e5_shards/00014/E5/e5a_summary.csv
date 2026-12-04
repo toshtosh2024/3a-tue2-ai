@@ -1,0 +1,2 @@
+image,noise,n_triangles,train_err_mean,train_err_std,test_err_mean,test_err_std,test_psnr_mean,test_psnr_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,salt_pepper,25,0.12437327206134796,,0.08323569595813751,,17.638401804679937,,65.1028100149997,

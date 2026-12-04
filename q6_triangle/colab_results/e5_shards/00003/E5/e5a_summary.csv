@@ -1,0 +1,2 @@
+image,noise,n_triangles,train_err_mean,train_err_std,test_err_mean,test_err_std,test_psnr_mean,test_psnr_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,gaussian_0.1,50,0.10773520171642303,,0.07179027795791626,,19.088263980279642,,70.84309538199886,

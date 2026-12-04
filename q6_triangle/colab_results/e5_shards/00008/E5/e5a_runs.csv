@@ -1,0 +1,2 @@
+image,noise,seed,n_triangles,train_err,test_err,test_psnr,total_evals,elapsed_sec,image_path
+astronaut,gaussian_0.2,0,25,0.16609902679920197,0.08606293052434921,17.938291872256876,40000,64.91775478199997,images_e5a/astronaut_gaussian_0.2_N25_seed0.png

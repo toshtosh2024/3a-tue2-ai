@@ -1,0 +1,7 @@
+image,pair_variant,mode,best_err_mean,best_err_std,elapsed_sec_mean,elapsed_sec_std
+geometric,recolor,shape_frozen_refit,0.19234631955623627,,0.2770930000115186,
+geometric,recolor,warm_start_full,0.20304782688617706,,0.3029264169745147,
+geometric,recolor,scratch,0.1878848820924759,,0.3001467090798542,
+geometric,shift_recolor,shape_frozen_refit,0.20999091863632202,,0.27648920903448015,
+geometric,shift_recolor,warm_start_full,0.20761536061763763,,0.291045792051591,
+geometric,shift_recolor,scratch,0.19080500304698944,,0.2881880000932142,

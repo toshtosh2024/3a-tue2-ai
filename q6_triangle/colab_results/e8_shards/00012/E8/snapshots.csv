@@ -1,0 +1,5 @@
+image,n_triangles,method,seed,requested_evals,actual_evals,image_path,genotype_path,best_err
+geometric,20,standard_ga,0,1000,1016,snapshots/geometric_N20_standard_ga_seed0_at1000.png,genotypes/geometric_N20_standard_ga_seed0_at1000.json,0.1620180308818817
+geometric,20,standard_ga,0,10000,10064,snapshots/geometric_N20_standard_ga_seed0_at10000.png,genotypes/geometric_N20_standard_ga_seed0_at10000.json,0.08369671553373337
+geometric,20,standard_ga,0,100000,100076,snapshots/geometric_N20_standard_ga_seed0_at100000.png,genotypes/geometric_N20_standard_ga_seed0_at100000.json,0.04757700860500336
+geometric,20,standard_ga,0,250000,250000,snapshots/geometric_N20_standard_ga_seed0_at250000.png,genotypes/geometric_N20_standard_ga_seed0_at250000.json,0.0393814854323864

@@ -1,0 +1,2 @@
+name,settings,algorithm,condition,budget,target,target_source,runs,hits,success_rate,best_E_mean,best_E_sd,best_E_median,best_E_min,hit_evals_median,hit_generation_median,hit_seconds_median,run_seconds_median,specified_E,E_star,specified_rate,star_rate,star_hit_evals_median
+easy20,easy20_evals_3954ca9067_t-11,partial,"evals=25000, pop=40, steps=4, ε=0.0, wb=0.5",evals,-11,specified,1,0,0.0,-10.0,,-10.0,-10,,,,1.1,-11,-10,0.0,1.0,11.0

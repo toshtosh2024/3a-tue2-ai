@@ -1,0 +1,3 @@
+n,ordered_digits,ordered_status,ordered_expr,free_digits,free_status,free_expr,free_minus_ordered_digits
+4,3,complete,((.1/(2-.3))*4!),4,complete,((3!-.2)/4.1),1
+5,3,complete,((1+(2/3!))+(.4/5)),5,complete,((5!/21)-4.3),2

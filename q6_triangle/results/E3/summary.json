@@ -1,0 +1,13 @@
+{
+  "experiment": "E3",
+  "methods": [
+    "none",
+    "uniform",
+    "spatial",
+    "greedy_alpha05",
+    "greedy_var_alpha"
+  ],
+  "size": 64,
+  "budget": 320,
+  "n_runs": 5
+}

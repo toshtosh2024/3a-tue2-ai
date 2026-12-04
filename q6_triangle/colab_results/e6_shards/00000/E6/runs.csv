@@ -1,0 +1,2 @@
+image,method,seed,best_err,total_evals,elapsed_sec,image_path,l1,l2,lab,ssim,psnr
+astronaut,darwin_ga,0,0.09326872229576111,20000,18.408645429997705,images/astronaut_darwin_ga_seed0.png,0.09326872229576111,0.020189937204122543,0.13677820563316345,0.2651434540748596,16.94865031821367

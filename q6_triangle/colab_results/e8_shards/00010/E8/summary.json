@@ -1,0 +1,19 @@
+{
+  "experiment": "E8",
+  "size": 128,
+  "highres_size": 512,
+  "budget": 250000,
+  "snapshot_evals": [
+    1000,
+    10000,
+    100000,
+    250000
+  ],
+  "methods": [
+    "standard_ga"
+  ],
+  "n_triangles": [
+    100
+  ],
+  "n_runs": 1
+}

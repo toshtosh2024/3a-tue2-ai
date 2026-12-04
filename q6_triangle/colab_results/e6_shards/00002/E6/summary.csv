@@ -1,0 +1,2 @@
+image,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,baldwin_ga,0.1081148236989975,,0.1081148236989975,,0.02424832060933113,,0.185293048620224,,0.27661144733428955,,16.153183343960077,,417.51638505699884,

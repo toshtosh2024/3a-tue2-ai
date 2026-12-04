@@ -1,0 +1,2 @@
+concat,decimals,factorial_max,kind,max_cost,max_size,memory_mib,mode,multiple,n,seconds_limit,value_limit,status,phase,active,seconds,peak_mib,checked,expr,fraction,decimal,error,digits,complexity,depth,length,beauty,json
+9,True,10,precision,16,8,12288.0,ordered,1024,9,1200.0,10000000000.0,memory_limit,cells,1234567,1124.363365783,12288.07421875,1330,((.1-(.2*3!))/(((.4-(5!-(6+7!)))/8!)-.9)),27720/19601,1.4142135605326258864343655935921636651191265751747,1.8404691623673231306175344134505453002022120903187E-9,9,16,6,41,16.641000000000002,case-922f00fa0abc6a04.json

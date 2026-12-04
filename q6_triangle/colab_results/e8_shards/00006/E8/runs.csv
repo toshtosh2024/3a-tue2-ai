@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+chelsea,20,standard_ga,0,0.059750091284513474,250000,62.29840541700105,genotypes/chelsea_N20_standard_ga_seed0.json,highres/chelsea_N20_standard_ga_seed0.png,0.059750091284513474,0.006792827509343624,0.0868181586265564,0.2809513211250305,21.679494133338064

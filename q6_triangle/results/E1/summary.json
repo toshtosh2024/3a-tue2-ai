@@ -1,0 +1,34 @@
+{
+  "experiment": "E1",
+  "device": "cpu",
+  "size": 64,
+  "budget": 2400,
+  "pop_size": 40,
+  "n_triangles": 35,
+  "seeds": [
+    0
+  ],
+  "images": [
+    "astronaut",
+    "geometric"
+  ],
+  "train_metrics": [
+    "l2",
+    "l1",
+    "lab",
+    "edge_l1",
+    "ssim",
+    "ms_l1",
+    "saliency_l1"
+  ],
+  "eval_metrics": [
+    "l2",
+    "l1",
+    "lab",
+    "edge_l1",
+    "ssim",
+    "ms_l1",
+    "saliency_l1"
+  ],
+  "n_runs": 14
+}

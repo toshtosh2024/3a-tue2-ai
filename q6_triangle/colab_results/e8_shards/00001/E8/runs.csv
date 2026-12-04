@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+astronaut,20,lamarck_ga,0,0.07206742465496063,250000,1467.3108379849982,genotypes/astronaut_N20_lamarck_ga_seed0.json,highres/astronaut_N20_lamarck_ga_seed0.png,0.07206742465496063,0.013275894336402416,0.09034736454486847,0.22732660174369812,18.769362128241436

@@ -1,0 +1,2 @@
+image,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+geometric,darwin_ga,0.05247517675161362,,0.05247517675161362,,0.008931107819080353,,0.13727188110351562,,0.1515299677848816,,20.490946676654126,,16.79220973399788,

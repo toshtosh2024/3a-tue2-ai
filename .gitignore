@@ -1,0 +1,27 @@
+# environment / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.torchinductor_cache/
+.triton_cache/
+.parallel/
+.DS_Store
+
+# course-provided materials (not ours to redistribute)
+materials/
+
+# raw agent logs; only the helper scripts are kept
+logs/*
+!logs/*.sh
+
+# build outputs that are regenerated
+report/src.zip
+report/report.html
+
+# large intermediate results (summaries and the files the report uses are kept)
+q5_hp3d/colab_results/results/tune/*.jsonl
+q5_hp3d/results/quick/
+q5_hp3d/results/main.jsonl
+q4_komachi/results/main.jsonl
+q6_triangle/results/main.jsonl

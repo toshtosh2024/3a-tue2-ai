@@ -1,0 +1,2 @@
+image,n_triangles,method,seed,best_err,total_evals,elapsed_sec,genotype_path,highres_path,l1,l2,lab,ssim,psnr
+astronaut,20,standard_ga,0,0.07653099298477173,250000,63.22887425100271,genotypes/astronaut_N20_standard_ga_seed0.json,highres/astronaut_N20_standard_ga_seed0.png,0.07653099298477173,0.016279717907309532,0.10640455037355423,0.2235509157180786,17.883531247760732

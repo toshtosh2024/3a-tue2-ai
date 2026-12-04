@@ -1,0 +1,4 @@
+name,algorithm,budget,settings,target,target_source,runs,hits,success_rate,best_E_mean,best_E_median,best_E_min,hit_evals_median,hit_generation_median,hit_seconds_median,run_seconds_median
+easy20,baldwin,evals,easy20_evals_3bd0cf9520_t-11,-11,specified,2,0,0.0,-7.5,-7.5,-9,,,,0.008505437523126602
+easy20,darwin,evals,easy20_evals_3bd0cf9520_t-11,-11,specified,2,0,0.0,-10.0,-10.0,-10,,,,0.04183568753069267
+easy20,lamarck,evals,easy20_evals_3bd0cf9520_t-11,-11,specified,2,0,0.0,-8.5,-8.5,-9,,,,0.007913792040199041

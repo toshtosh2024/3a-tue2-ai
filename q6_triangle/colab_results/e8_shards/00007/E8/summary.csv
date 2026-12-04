@@ -1,0 +1,2 @@
+image,n_triangles,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+chelsea,20,lamarck_ga,0.059139054268598557,,0.05913905054330826,,0.006519284099340439,,0.08600957691669464,,0.2787036895751953,,21.85800092730726,,1436.0692649619996,

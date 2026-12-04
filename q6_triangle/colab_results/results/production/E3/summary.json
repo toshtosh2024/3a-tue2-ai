@@ -1,0 +1,26 @@
+{
+  "experiment": "E3",
+  "device": "cuda",
+  "size": 128,
+  "budget": 60000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0,
+    1
+  ],
+  "images": [
+    "astronaut",
+    "chelsea",
+    "geometric"
+  ],
+  "parallel_workers": 8,
+  "methods": [
+    "none",
+    "uniform",
+    "spatial",
+    "greedy_alpha05",
+    "greedy_var_alpha"
+  ],
+  "n_runs": 30
+}

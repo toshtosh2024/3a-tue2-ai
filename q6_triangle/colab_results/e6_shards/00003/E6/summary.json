@@ -1,0 +1,8 @@
+{
+  "experiment": "E6",
+  "methods": [
+    "lamarck_ga"
+  ],
+  "size": 128,
+  "budget": 20000
+}

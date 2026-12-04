@@ -1,0 +1,2 @@
+image,noise,n_triangles,train_err_mean,train_err_std,test_err_mean,test_err_std,test_psnr_mean,test_psnr_std,elapsed_sec_mean,elapsed_sec_std
+geometric,gaussian_0.1,50,0.09303019940853119,,0.04269113764166832,,22.501522936853526,,40.51392003300134,

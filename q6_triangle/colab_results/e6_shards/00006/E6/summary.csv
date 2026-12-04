@@ -1,0 +1,2 @@
+image,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+chelsea,baldwin_ga,0.07414902746677399,,0.07414902746677399,,0.009853417053818703,,0.11876627802848816,,0.31520673632621765,,20.06413134957258,,417.986747029001,

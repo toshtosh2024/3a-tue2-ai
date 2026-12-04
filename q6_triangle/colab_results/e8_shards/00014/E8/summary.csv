@@ -1,0 +1,2 @@
+image,n_triangles,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+geometric,50,standard_ga,0.014357812702655792,,0.014357811771333218,,0.0016373785911127925,,0.03884398192167282,,0.04352559149265289,,27.85850892352691,,70.977172556999,

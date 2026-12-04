@@ -1,0 +1,2 @@
+image,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,lamarck_ga,0.06257493793964386,,0.06257493793964386,,0.01077511440962553,,0.08887987583875656,,0.2133474051952362,,19.67578109825676,,421.96277174200077,

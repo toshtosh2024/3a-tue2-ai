@@ -1,0 +1,18 @@
+{
+  "config": {
+    "kind": "precision",
+    "concat": 5,
+    "factorial_max": 10,
+    "decimals": true,
+    "seconds_limit": 600.0,
+    "memory_mib": 8192.0,
+    "max_size": 5,
+    "max_cost": 12,
+    "value_limit": 1000000000.0,
+    "multiple": 256,
+    "n": 8,
+    "mode": "free"
+  },
+  "status": "watchdog_timeout",
+  "seconds": 605.3172993039999
+}

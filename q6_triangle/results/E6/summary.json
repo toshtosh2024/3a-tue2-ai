@@ -1,0 +1,11 @@
+{
+  "experiment": "E6",
+  "methods": [
+    "darwin_ga",
+    "adam_soft",
+    "baldwin_ga",
+    "lamarck_ga"
+  ],
+  "size": 64,
+  "budget": 240
+}

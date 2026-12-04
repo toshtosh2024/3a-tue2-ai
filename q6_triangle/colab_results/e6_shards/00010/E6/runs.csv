@@ -1,0 +1,2 @@
+image,method,seed,best_err,total_evals,elapsed_sec,image_path,l1,l2,lab,ssim,psnr
+geometric,baldwin_ga,0,0.07637570798397064,20000,407.34169031400234,images/geometric_baldwin_ga_seed0.png,0.07637570798397064,0.016039561480283737,0.1791282594203949,0.18248435854911804,17.948075094493834

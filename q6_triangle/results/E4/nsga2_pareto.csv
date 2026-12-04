@@ -1,0 +1,5 @@
+image,seed,n_triangles,err,total_evals,elapsed_sec,image_path
+geometric,0,3,0.19076776504516602,360,0.2945230830227956,images/geometric_nsga2_seed0_N3.png
+geometric,0,4,0.18956351280212402,360,0.2945230830227956,images/geometric_nsga2_seed0_N4.png
+geometric,0,5,0.18863487243652344,360,0.2945230830227956,images/geometric_nsga2_seed0_N5.png
+geometric,0,6,0.18680493533611298,360,0.2945230830227956,images/geometric_nsga2_seed0_N6.png

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IEC Triangle Approximation - Generation 2</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #16181d; color: #eceff4; margin: 24px; }
+  .header { display: flex; align-items: center; gap: 32px; margin-bottom: 20px; flex-wrap: wrap; }
+  .target-box img { width: 160px; height: 160px; image-rendering: pixelated; border: 2px solid #88c0d0; border-radius: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(160px, 220px)); gap: 16px; }
+  .card { position: relative; background: #242933; border: 2px solid #3b4252; border-radius: 10px; padding: 10px; cursor: pointer; text-align: center; transition: border-color 0.15s; }
+  .card:has(input:checked) { border-color: #a3be8c; background: #2b3339; }
+  .card input { position: absolute; top: 10px; right: 10px; transform: scale(1.3); }
+  .card img { width: 100%; aspect-ratio: 1/1; image-rendering: pixelated; border-radius: 6px; }
+  .badge { font-weight: 700; margin-bottom: 6px; color: #88c0d0; text-align: left; }
+  .meta { font-size: 12px; color: #d8dee9; margin-top: 6px; }
+  .cmd-box { margin-top: 22px; padding: 14px; background: #2e3440; border-radius: 8px; font-family: monospace; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Interactive Evolutionary Computation (Gen 2)</h1>
+      <p>Click 1 or more favorite candidates below to compose the next generation CLI command (or enter their indices in interactive mode).</p>
+    </div>
+    <div class="target-box"><h3>Target Reference</h3><img src="target.png" alt="Target"></div>
+  </div>
+  <div class="grid">
+    
+            <label class="card">
+              <input type="checkbox" name="cand" value="0" onchange="updateCmd()">
+              <div class="badge">#0</div>
+              <img src="gen_002/cand_0.png" alt="Candidate 0">
+              <div class="meta">N=21 &middot; L1=0.2422</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="1" onchange="updateCmd()">
+              <div class="badge">#1</div>
+              <img src="gen_002/cand_1.png" alt="Candidate 1">
+              <div class="meta">N=21 &middot; L1=0.2422</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="2" onchange="updateCmd()">
+              <div class="badge">#2</div>
+              <img src="gen_002/cand_2.png" alt="Candidate 2">
+              <div class="meta">N=21 &middot; L1=0.2461</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="3" onchange="updateCmd()">
+              <div class="badge">#3</div>
+              <img src="gen_002/cand_3.png" alt="Candidate 3">
+              <div class="meta">N=21 &middot; L1=0.2462</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="4" onchange="updateCmd()">
+              <div class="badge">#4</div>
+              <img src="gen_002/cand_4.png" alt="Candidate 4">
+              <div class="meta">N=21 &middot; L1=0.2433</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="5" onchange="updateCmd()">
+              <div class="badge">#5</div>
+              <img src="gen_002/cand_5.png" alt="Candidate 5">
+              <div class="meta">N=21 &middot; L1=0.2433</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="6" onchange="updateCmd()">
+              <div class="badge">#6</div>
+              <img src="gen_002/cand_6.png" alt="Candidate 6">
+              <div class="meta">N=21 &middot; L1=0.2426</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="7" onchange="updateCmd()">
+              <div class="badge">#7</div>
+              <img src="gen_002/cand_7.png" alt="Candidate 7">
+              <div class="meta">N=20 &middot; L1=0.2444</div>
+            </label>
+            
+            <label class="card">
+              <input type="checkbox" name="cand" value="8" onchange="updateCmd()">
+              <div class="badge">#8</div>
+              <img src="gen_002/cand_8.png" alt="Candidate 8">
+              <div class="meta">N=23 &middot; L1=0.2403</div>
+            </label>
+            
+  </div>
+  <div class="cmd-box" id="cmd">
+    python iec.py step --session-dir results/E7/session_astronaut --selected 0
+  </div>
+<script>
+function updateCmd() {
+  const checked = Array.from(document.querySelectorAll('input[name="cand"]:checked')).map(el => el.value);
+  const sel = checked.length > 0 ? checked.join(',') : '0';
+  document.getElementById('cmd').textContent = `python iec.py step --session-dir results/E7/session_astronaut --selected ${sel}`;
+}
+</script>
+</body>
+</html>

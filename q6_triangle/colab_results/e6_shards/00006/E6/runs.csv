@@ -1,0 +1,2 @@
+image,method,seed,best_err,total_evals,elapsed_sec,image_path,l1,l2,lab,ssim,psnr
+chelsea,baldwin_ga,0,0.07414902746677399,20000,417.986747029001,images/chelsea_baldwin_ga_seed0.png,0.07414902746677399,0.009853417053818703,0.11876627802848816,0.31520673632621765,20.06413134957258

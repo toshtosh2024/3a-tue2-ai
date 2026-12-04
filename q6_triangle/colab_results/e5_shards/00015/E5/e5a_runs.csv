@@ -1,0 +1,2 @@
+image,noise,seed,n_triangles,train_err,test_err,test_psnr,total_evals,elapsed_sec,image_path
+astronaut,salt_pepper,0,50,0.11479778587818146,0.07275282591581345,18.84855971436101,40000,71.20860183499826,images_e5a/astronaut_salt_pepper_N50_seed0.png

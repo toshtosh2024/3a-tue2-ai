@@ -1,0 +1,16 @@
+name,settings,algorithm,seed,run_id,threshold,source,hit,evals,seconds,generation
+easy20,easy20_evals_3954ca9067_t-11,darwin,0,easy20-darwin-0,-10,E*,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,1,easy20-darwin-1,-10,E*,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,0,easy20-darwin-0,-9,E*+1,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,1,easy20-darwin-1,-9,E*+1,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,0,easy20-darwin-0,-8,E*+2,1,21,2.1,2
+easy20,easy20_evals_3954ca9067_t-11,darwin,1,easy20-darwin-1,-8,E*+2,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,0,easy20-darwin-0,-11,specified,0,,,
+easy20,easy20_evals_3954ca9067_t-11,darwin,1,easy20-darwin-1,-11,specified,0,,,
+easy20,easy20_evals_3954ca9067_t-11,lamarck,0,easy20-lamarck-0,-10,E*,0,,,
+easy20,easy20_evals_3954ca9067_t-11,lamarck,0,easy20-lamarck-0,-9,E*+1,1,11,1.1,1
+easy20,easy20_evals_3954ca9067_t-11,lamarck,0,easy20-lamarck-0,-8,E*+2,1,11,1.1,1
+easy20,easy20_evals_3954ca9067_t-11,lamarck,0,easy20-lamarck-0,-11,specified,0,,,
+UM48,UM48_evals_3954ca9067_tNone,baldwin,0,UM48-baldwin-0,-7,E*,1,11,1.1,1
+UM48,UM48_evals_3954ca9067_tNone,baldwin,0,UM48-baldwin-0,-6,E*+1,1,11,1.1,1
+UM48,UM48_evals_3954ca9067_tNone,baldwin,0,UM48-baldwin-0,-5,E*+2,1,11,1.1,1

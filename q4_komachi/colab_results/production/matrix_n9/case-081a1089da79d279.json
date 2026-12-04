@@ -1,0 +1,27 @@
+{
+  "config": {
+    "algorithm": "greedy",
+    "closed": true,
+    "concat": 9,
+    "decimals": true,
+    "epsilon": 1e-06,
+    "factorial_max": 10,
+    "heuristic": "h3",
+    "kind": "search",
+    "memory_mib": 4096.0,
+    "n": 9,
+    "pdb_cost": 2,
+    "round_places": 12,
+    "seconds_limit": 30.0
+  },
+  "status": "time_limit",
+  "expanded": 1446647,
+  "generated": 1809281,
+  "max_open": 165643,
+  "iterations": 1,
+  "rejected": 0,
+  "pdb_seconds": 0.332658014999879,
+  "solution": null,
+  "seconds": 30.000021179999976,
+  "peak_mib": 563.7421875
+}

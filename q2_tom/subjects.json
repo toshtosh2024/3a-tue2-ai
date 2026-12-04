@@ -1,0 +1,16 @@
+{
+  "conditions": {
+    "quick": {"effort": "low", "instruction": "理由や途中経過を書かず、すぐに回答してください。説明を求める設問には必要な答えだけを書いてください。"},
+    "deliberate": {"effort": "high", "instruction": "答えを決める前に各人物が得た情報を段階的に考えてください。途中経過は出力せず、最後に回答だけを示してください。"}
+  },
+  "subjects": [
+    {"id":"gpt56-luna","cli":"codex","model":"gpt-5.6-luna","family":"GPT","generation":"5.6","tier":"luna","conditions":["quick","deliberate"]},
+    {"id":"gpt6-luna","cli":"codex","model":"gpt-6-luna","family":"GPT","generation":"6","tier":"luna","conditions":["quick","deliberate"]},
+    {"id":"gpt62-sol","cli":"codex","model":"gpt-6.2-sol","family":"GPT","generation":"6.2","tier":"sol","conditions":["quick","deliberate"]},
+    {"id":"gpt62-astra","cli":"codex","model":"gpt-6.2-astra","family":"GPT","generation":"6.2","tier":"astra","conditions":["quick","deliberate"]},
+    {"id":"gemini4-neon","cli":"agy","model":"gemini-4-neon-low","family":"Gemini","generation":"4","tier":"neon","conditions":["quick"]},
+    {"id":"gemini4-carbon","cli":"agy","model":"gemini-4-carbon-high","family":"Gemini","generation":"4","tier":"carbon","conditions":["deliberate"]},
+    {"id":"sonnet55","cli":"agy","model":"claude-sonnet-5-5-low","family":"Claude","generation":"5.5","tier":"sonnet","conditions":["quick"]},
+    {"id":"opus55","cli":"agy","model":"claude-opus-5-5-high","family":"Claude","generation":"5.5","tier":"opus","conditions":["deliberate"]}
+  ]
+}

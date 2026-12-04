@@ -1,0 +1,5 @@
+image,n_triangles,method,seed,requested_evals,actual_evals,image_path,genotype_path,best_err
+astronaut,20,lamarck_ga,0,1000,1060,snapshots/astronaut_N20_lamarck_ga_seed0_at1000.png,genotypes/astronaut_N20_lamarck_ga_seed0_at1000.json,0.12130071967840195
+astronaut,20,lamarck_ga,0,10000,10076,snapshots/astronaut_N20_lamarck_ga_seed0_at10000.png,genotypes/astronaut_N20_lamarck_ga_seed0_at10000.json,0.09042060375213623
+astronaut,20,lamarck_ga,0,100000,100040,snapshots/astronaut_N20_lamarck_ga_seed0_at100000.png,genotypes/astronaut_N20_lamarck_ga_seed0_at100000.json,0.08084731549024582
+astronaut,20,lamarck_ga,0,250000,250000,snapshots/astronaut_N20_lamarck_ga_seed0_at250000.png,genotypes/astronaut_N20_lamarck_ga_seed0_at250000.json,0.07206742465496063

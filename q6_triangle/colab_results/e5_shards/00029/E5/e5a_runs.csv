@@ -1,0 +1,2 @@
+image,noise,seed,n_triangles,train_err,test_err,test_psnr,total_evals,elapsed_sec,image_path
+geometric,gaussian_0.2,0,100,0.15512864291667938,0.047888319939374924,22.286781861127025,40000,36.226898766002705,images_e5a/geometric_gaussian_0.2_N100_seed0.png

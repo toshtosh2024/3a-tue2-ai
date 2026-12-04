@@ -1,0 +1,4 @@
+image,lambda_n,seed,n_triangles,err,fitness,total_evals,elapsed_sec,image_path
+geometric,0.0,0,23,0.17818289995193481,0.17818289995193481,360,0.6012877499451861,images/geometric_lam0.0e+00_seed0_N23.png
+geometric,0.0005,0,4,0.18919922411441803,0.19119922816753387,360,0.21843975002411753,images/geometric_lam5.0e-04_seed0_N4.png
+geometric,0.002,0,3,0.1942131519317627,0.20021314918994904,360,0.18501133401878178,images/geometric_lam2.0e-03_seed0_N3.png

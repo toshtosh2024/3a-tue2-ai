@@ -1,0 +1,2 @@
+n,free_digits,free_status,free_expr,ordered_digits,ordered_status,ordered_expr,free_minus_ordered_digits
+6,6,complete,(((2/.3)-1)/((5/6!)+4)),5,complete,((1+2.3)*(4!/56)),1

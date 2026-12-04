@@ -1,0 +1,2 @@
+image,n_triangles,method,best_err_mean,best_err_std,l1_mean,l1_std,l2_mean,l2_std,lab_mean,lab_std,ssim_mean,ssim_std,psnr_mean,psnr_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,100,standard_ga,0.047909438610076904,,0.047909438610076904,,0.006751898676156998,,0.07352251559495926,,0.15889959037303925,,21.705740836685507,,238.0531852669992,

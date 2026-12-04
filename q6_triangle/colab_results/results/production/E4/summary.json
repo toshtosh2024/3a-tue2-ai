@@ -1,0 +1,27 @@
+{
+  "experiment": "E4",
+  "device": "cuda",
+  "size": 128,
+  "budget": 15000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0
+  ],
+  "images": [
+    "astronaut",
+    "chelsea",
+    "geometric"
+  ],
+  "parallel_workers": 6,
+  "lambdas": [
+    0.0,
+    5e-05,
+    0.00015,
+    0.0005,
+    0.0015,
+    0.004
+  ],
+  "n_max": 150,
+  "metric": "lab"
+}
