@@ -84,6 +84,25 @@ def solve(n, epsilon, algorithm, heuristic, grammar, budget, places=12, closed=T
     solution = None
     suffixes = {}
     prep = 0.0
+    probes = 0
+    # Only h4 consults these: possible single pushes that consume the suffix.
+    last_tokens = [[e.value for end, e in ts if end == n] for ts in space.tokens]
+
+    def one_step(state):
+        """When h1 = 1, can one binary op suffice? Push itself is free."""
+        nonlocal probes
+        a = state.stack[0].value
+        options = last_tokens[state.pos] if state.pos < n else (state.stack[1].value,)
+        for b in options:
+            for op in OPS:
+                if op == "/" and not b:
+                    continue
+                probes += 1
+                # Same binary64 filter as goal(). A near miss can still be
+                # rejected by its exact check; here it only weakens the bound.
+                if abs(arithmetic(op, a, b) - TARGET) < epsilon:
+                    return True
+        return False
 
     def estimate(state):
         if heuristic == "h0":
@@ -94,7 +113,9 @@ def solve(n, epsilon, algorithm, heuristic, grammar, budget, places=12, closed=T
         if heuristic == "h3" and s == 1 and state.pos < n:
             if suffix_distance(state.stack[0].value, suffixes[state.pos]) >= epsilon:
                 h += 2 * n + 1
-        return h, distance if heuristic == "h2" else 0
+        if heuristic == "h4" and h == 1 and not one_step(state):
+            h += 1
+        return h, distance if heuristic in ("h2", "h4") else 0
 
     def goal(state):
         nonlocal rejected
@@ -150,8 +171,11 @@ def solve(n, epsilon, algorithm, heuristic, grammar, budget, places=12, closed=T
                 expanded += 1
                 children = list(space.children(state))
                 generated += len(children)
-                if algorithm == "ida" and heuristic == "h2":
-                    children.sort(key=lambda child: (child.g + estimate(child)[0], estimate(child)[1]))
+                if algorithm == "ida" and heuristic in ("h2", "h4"):
+                    def priority(child):
+                        h, tie = estimate(child)
+                        return child.g + h, tie
+                    children.sort(key=priority)
                 if lifo:
                     children.reverse()
                 for child in children:
@@ -178,4 +202,5 @@ def solve(n, epsilon, algorithm, heuristic, grammar, budget, places=12, closed=T
             prep = budget.elapsed()
     return dict(status=status, expanded=expanded, generated=generated, max_open=max_open,
                 iterations=iterations, rejected=rejected, pdb_seconds=prep, solution=solution,
+                lookahead_ops=probes,
                 seconds=budget.elapsed(), peak_mib=peak_mib())
