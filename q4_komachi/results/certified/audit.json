@@ -1,0 +1,30 @@
+{
+  "exhaustive": [
+    {
+      "n": 4,
+      "epsilon": "0.001",
+      "distinct_values": 3680,
+      "hits": 0
+    },
+    {
+      "n": 5,
+      "epsilon": "0.0001",
+      "distinct_values": 57766,
+      "hits": 0
+    }
+  ],
+  "search": {
+    "matrix_n*/results.csv": {
+      "records": 660,
+      "verified": 315
+    },
+    "deep/results.csv": {
+      "records": 24,
+      "verified": 14
+    },
+    "lookahead/results.csv": {
+      "records": 12,
+      "verified": 12
+    }
+  }
+}
