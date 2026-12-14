@@ -93,3 +93,21 @@ python analyze.py results/{main,learning_budget,partial_lamarck}.jsonl \
 | `diversity.png`、`best_E.png`、`best_structure.png` | 左から順に集団多様性の推移、試行ごとの最良 E の箱ひげ、最良の3D構造。構造図の赤点は H、青点は P、灰線は主鎖、赤い破線は非連続 H-H 接触。 |
 
 集団の学習・多様性は完了した世代を使い、後半では集計に残る seed 数が減り得る。1 seed の縮小版では四分位帯は線と重なる。
+
+### 提出レポートの数値を再検算する
+
+`q5_hp3d/` で `python verify_report.py` を実行する（Python 3.10 以降、標準ライブラリのみ）。Colab の 585 試行と追加実験の 30 試行で実験条件の組合せ・欠損・重複、最良座標の長さ・自己回避・結合長、改善イベントと終了理由の整合性を確認する。採点は GA の実装を呼ばず、全ての非連続 H ペアのマンハッタン距離を調べる。過去の中間解の座標は保存していないので、再採点できるのは各試行の最良解だけである。
+
+- 表 5-3 の 50% 到達点は **成功試行だけの中央値ではない**。各試行で初めて目標との差が指定値以下になったイベントを選び、評価数・世代番号・秒を別々に昇順に並べて、全試行数の半数（端数切り上げ）番目を読む。未到達も分母に含め、半数未満なら値を報告しない。世代 0 は初期集団。
+- 表 5-5 の両端は主実験の seed 0–4 を 100 万評価で切った結果。表 5-6 の追加実験は下記。Colab と異なる計算機で実行したため、秒は実験内で比較する。
+
+```sh
+# 追加実験の再実行（既存ログを上書きしない）
+run_dir=$(mktemp -d)
+python run_suite.py --sequences easy20 H1 --algorithms darwin baldwin lamarck \
+  --seeds 0 1 2 3 4 --population 20 --budget evals --max-evals 100000 \
+  --steps 100000 --epsilon 0.001 --workers 1 --out "$run_dir/strict-full.jsonl"
+python verify_report.py --strict "$run_dir/strict-full.jsonl" --compact "$run_dir/strict.jsonl"
+```
+
+改善を採用するには少なくとも 1 評価を要するため、学習上限を試行全体の評価予算と同じにすると、個体ごとの上限は実質的に無くなる。近傍を一巡して改善がなくなるか、試行全体が終了するまで探索する。保存版 `results/strict.jsonl` は集団ログを除き、全改善履歴・最良座標・設定を保持した。追加実験の環境は Linux、Python 3.12.16、NumPy 2.5.5、Numba 0.68.1、1 ワーカー。JIT の準備は計時に含まない。
