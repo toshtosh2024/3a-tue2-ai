@@ -162,13 +162,14 @@ def run_e2(args: argparse.Namespace, dev: torch.device, out_root: Path) -> dict[
     hist_rows: list[dict[str, Any]] = []
 
     mut_configs = [
-        ("low_s0.03_r0.06", 0.06, 0.03, "cosine", args.mut_mode, args.replacement),
-        ("mid_s0.10_r0.12_cos", 0.12, 0.10, "cosine", args.mut_mode, args.replacement),
-        ("mid_s0.10_r0.12_const", 0.12, 0.10, "constant", args.mut_mode, args.replacement),
-        ("self_adapt_r0.12", 0.12, 0.10, "self_adaptive", args.mut_mode, args.replacement),
-        ("high_s0.25_r0.35", 0.35, 0.25, "cosine", args.mut_mode, args.replacement),
-        ("one_triangle", args.mut_rate, args.sigma, "cosine", "one_triangle", args.replacement),
-        ("plus_replacement", args.mut_rate, args.sigma, "cosine", args.mut_mode, "plus"),
+        ("low_s0.03_r0.06", 0.06, 0.03, "cosine", "per_triangle", "generational"),
+        ("mid_s0.10_r0.12_cos", 0.12, 0.10, "cosine", "per_triangle", "generational"),
+        ("mid_s0.10_r0.12_const", 0.12, 0.10, "constant", "per_triangle", "generational"),
+        ("self_adapt_r0.12", 0.12, 0.10, "self_adaptive", "per_triangle", "generational"),
+        ("high_s0.25_r0.35", 0.35, 0.25, "cosine", "per_triangle", "generational"),
+        ("one_triangle", args.mut_rate, args.sigma, "cosine", "one_triangle", "generational"),
+        ("plus_replacement", args.mut_rate, args.sigma, "cosine", "per_triangle", "plus"),
+        ("one_triangle_plus", args.mut_rate, args.sigma, "cosine", "one_triangle", "plus"),
     ]
 
     for img_name in args.images:
@@ -873,6 +874,7 @@ def run_e6(args: argparse.Namespace, dev: torch.device, out_root: Path) -> dict[
                         "method": method,
                         "seed": seed,
                         "best_err": res.best_individual.err,
+                        "best_plastic_err": res.extra.get("best_plastic_err", res.best_individual.err),
                         "total_evals": res.total_evals,
                         "elapsed_sec": res.elapsed_sec,
                         "image_path": img_rel,

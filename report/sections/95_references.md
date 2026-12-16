@@ -22,7 +22,7 @@
 15. Google DeepMind (2025年5月14日). AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms（公式ブログ）.
 16. Novikov, A., et al. (2025). AlphaEvolve: A coding agent for scientific and algorithmic discovery. arXiv:2506.13131.
 17. HTML5 Genetic Cars 2（https://rednuht.org/genetic_cars_2/）、BoxCar2D（http://boxcar2d.com/）.
-18. マツダ株式会社ほかによる複数車種同時最適化の報告: 進化計算学会論文誌 8(1), 11 (https://doi.org/10.11394/tjpnsec.8.11)、日本機械学会誌 119(1169), 222 (https://doi.org/10.1299/jsmemag.119.1169_222)、JAXA 「多目的設計探査ベンチマーク」(https://ladse.eng.isas.jaxa.jp/benchmark/)、および同ベンチマークの問題設定を記述した arXiv:2109.10964.
+18. マツダ株式会社ほかによる複数車種同時最適化（マツダ／JAXA 多目的設計探査ベンチマーク問題）の報告: 進化計算学会論文誌 8(1), 11–21 (https://doi.org/10.11394/tjpnsec.8.11)、日本機械学会誌 119(1169), 222 (https://doi.org/10.1299/jsmemag.119.1169_222)、および同ベンチマークの問題設定を記述した arXiv:2109.10964.
 
 ## 第4問（小町算）
 

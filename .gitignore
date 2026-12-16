@@ -1,5 +1,6 @@
 # environment / caches
 .venv/
+.cache/
 __pycache__/
 *.pyc
 .pytest_cache/

@@ -84,3 +84,49 @@ def test_tensor_ga_pads_partial_generation_to_fixed_evaluation_shape(monkeypatch
     assert result.total_evals == 53
     assert observed_batch_sizes
     assert set(observed_batch_sizes) == {8}
+
+
+def test_baldwin_plus_never_refines_identical_genotype_twice(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Baldwinian memetic GA with plus replacement must not waste budget re-refining unchanged elites."""
+    import tri_ga.memetic as memetic_module
+    from tri_ga.ga import GAConfig
+    from tri_ga.images import load_target_image
+
+    seen_gene_blobs: list[bytes] = []
+    original_refine = memetic_module._local_adam_refinement
+
+    def tracked_refine(individuals: list, *args: object, **kwargs: object):  # type: ignore[no-untyped-def]
+        for ind in individuals:
+            blob = ind.genes.tobytes()
+            assert blob not in seen_gene_blobs, "Baldwin local search re-ran on identical unchanged genotype!"
+            seen_gene_blobs.append(blob)
+        return original_refine(individuals, *args, **kwargs)
+
+    monkeypatch.setattr(memetic_module, "_local_adam_refinement", tracked_refine)
+    target = load_target_image("geometric", size=20)
+    cfg = GAConfig(pop_size=6, max_evals=90, n_triangles=5, replacement="plus", seed=2, log_interval_gens=1)
+    res = memetic_module.run_memetic_ga(
+        target, cfg=cfg, mode="baldwin", local_steps=2, local_top_k=2, metric="l1"
+    )
+    assert len(seen_gene_blobs) >= 4
+    assert res.extra["best_plastic_err"] <= res.extra["best_geno_err"] + 1e-8
+
+
+def test_e2_mutation_sweep_has_no_duplicate_configs_under_production_flags(tmp_path: Path) -> None:
+    """Passing --mut-mode one_triangle --replacement plus must still keep all E2 mutation settings distinct."""
+    import pandas as pd
+    from run_exp import run_e2
+    from tri_ga.rasterizer import resolve_device
+
+    args = build_exp_parser().parse_args(
+        [
+            "--exp", "E2", "--device", "cpu", "--out-dir", str(tmp_path),
+            "--size", "12", "--pop-size", "4", "--budget", "12", "--n-triangles", "3",
+            "--seeds", "0", "--images", "geometric", "--e2-sweeps", "mut",
+            "--mut-mode", "one_triangle", "--replacement", "plus",
+        ]
+    )
+    run_e2(args, resolve_device("cpu"), tmp_path)
+    runs = pd.read_csv(tmp_path / "E2" / "runs.csv")
+    assert len(runs["setting"].unique()) == 8
+    assert {"one_triangle", "plus_replacement", "one_triangle_plus"} <= set(runs["setting"])
