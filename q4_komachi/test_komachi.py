@@ -21,10 +21,20 @@ def budget():
 
 def test_reference_solutions():
     actual = mini_solutions()
+    assert len(actual) == 118
+    for item in actual:
+        expr, rhs = item.split(" = ")
+        assert rhs == "100"
+        assert [ch for ch in expr if ch.isdigit()] == list("1234567")
+        assert exact(expr, factorial_max=0) == 100
+    materials_dir = Path(__file__).resolve().parent.parent / "materials"
     for filename in ("depth2-1234.py", "breadth2-1234.py"):
+        script = materials_dir / filename
+        if not script.exists():
+            continue
         stream = StringIO()
         with redirect_stdout(stream):
-            runpy.run_path(str(Path(__file__).resolve().parent.parent / "materials" / filename))
+            runpy.run_path(str(script))
         expected = set(re.findall(r"^\s*\d+個目: (.+)$", stream.getvalue(), re.M))
         assert len(expected) == 118
         assert actual == expected

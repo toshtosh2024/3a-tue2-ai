@@ -266,6 +266,10 @@ def _local_adam_refinement(
         n = ind.n_triangles
         new_fit = float(fits_np[idx])
         new_err = float(errs_np[idx])
+        if not write_back:
+            # Mark these exact unlearned genes as already evaluated via local search so
+            # (mu+lambda) replacement never wastes budget re-running Adam on unchanged elites.
+            ind.meta["baldwin_genes_bytes"] = ind.genes.tobytes()
         if ind.fitness is None or new_fit < float(ind.fitness):
             learned_copy = Individual(
                 genes=genes_np[idx, :n, :].copy(),
@@ -412,16 +416,22 @@ def run_memetic_ga(
             offspring, evaluator=evaluator, bg_color_t=bg_t, budget=budget, ssaa=cfg.ssaa
         )
         valid_offspring = [ind for ind in offspring if ind.fitness is not None]
-        if cfg.replacement == "plus":
-            population = sorted(population + valid_offspring, key=lambda ind: float(ind.fitness))[: cfg.pop_size]  # type: ignore[arg-type]
-        else:
-            population = elites + valid_offspring
-            population.sort(key=lambda ind: float(ind.fitness))  # type: ignore[arg-type]
+        candidates_pool = (population + valid_offspring) if cfg.replacement == "plus" else (elites + valid_offspring)
+        candidates_pool.sort(key=lambda ind: float(ind.fitness))  # type: ignore[arg-type]
 
-        # Apply local gradient refinement to top-k candidates
-        k_ref = min(local_top_k, len(population))
+        # Apply local gradient refinement to top-k candidates.
+        # In Baldwin mode, skip individuals whose exact genotype was already locally refined
+        # so new candidates get plastic evaluation before (mu+lambda) survivor truncation.
+        if write_back:
+            refine_targets = candidates_pool[: min(local_top_k, len(candidates_pool))]
+        else:
+            unrefined = [
+                ind for ind in candidates_pool if ind.meta.get("baldwin_genes_bytes") != ind.genes.tobytes()
+            ]
+            refine_targets = unrefined[: min(local_top_k, len(unrefined))]
+
         learned = _local_adam_refinement(
-            population[:k_ref],
+            refine_targets,
             evaluator=evaluator,
             bg_t=bg_t,
             budget=budget,
@@ -435,7 +445,8 @@ def run_memetic_ga(
         if learned is not None and float(learned.err) < float(best_pheno.err):  # type: ignore[arg-type]
             best_pheno = learned.copy()
 
-        population.sort(key=lambda ind: float(ind.fitness))  # type: ignore[arg-type]
+        candidates_pool.sort(key=lambda ind: float(ind.fitness))  # type: ignore[arg-type]
+        population = candidates_pool[: cfg.pop_size] if cfg.replacement == "plus" else candidates_pool
         # Track best true genotype error across population
         best_in_pop = min(population, key=lambda ind: float(ind.err))  # type: ignore[arg-type]
         if float(best_in_pop.err) < float(best_geno.err):  # type: ignore[arg-type]
@@ -460,6 +471,7 @@ def run_memetic_ga(
 
     if checkpoint_callback is not None and (not thresholds or thresholds[-1] != budget.used):
         checkpoint_callback(budget.used, best_geno.copy())
+    best_plastic_ind = best_pheno if float(best_pheno.err) < float(best_geno.err) else best_geno  # type: ignore[arg-type]
     return GAResult(
         best_individual=best_geno,
         final_population=population,
@@ -467,5 +479,10 @@ def run_memetic_ga(
         total_evals=budget.used,
         elapsed_sec=time.perf_counter() - t0,
         bg_color=bg_np.tolist(),
-        extra={"mode": m, "best_plastic_err": float(min(float(best_geno.err), float(best_pheno.err)))},  # type: ignore[arg-type]
+        extra={
+            "mode": m,
+            "best_geno_err": float(best_geno.err),  # type: ignore[arg-type]
+            "best_plastic_err": float(best_plastic_ind.err),  # type: ignore[arg-type]
+            "best_plastic_individual": best_plastic_ind.copy(),
+        },
     )

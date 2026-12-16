@@ -1,15 +1,17 @@
-"""Q6 report tables from the production results (written by the integrator, Claude).
+"""Q6 report tables from the production results and completed Colab shards.
 
-usage: python q6_tables.py <results_dir>   (default q6_triangle/colab_results/results/production)
-Prints markdown tables to stdout; missing experiments are skipped.
+usage: python q6_tables.py [results_dir]   (default q6_triangle/colab_results/results/production)
+Prints markdown tables to stdout; falls back to q6_triangle/colab_results/e{5,6,8}_shards when needed.
 """
+import glob
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-R = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "q6_triangle/colab_results/results/production"
+COLAB = ROOT / "q6_triangle/colab_results"
+R = Path(sys.argv[1]) if len(sys.argv) > 1 else COLAB / "results/production"
 METRICS = ["l2", "l1", "lab", "edge_l1", "ssim", "ms_l1", "saliency_l1"]
 
 
@@ -23,6 +25,11 @@ def md(df, floatfmt="{:.4f}"):
 
 def section(name):
     print(f"\n### {name}\n")
+
+
+def load_shard_csvs(pattern: str) -> pd.DataFrame:
+    paths = sorted(glob.glob(str(COLAB / pattern)))
+    return pd.concat([pd.read_csv(p) for p in paths], ignore_index=True) if paths else pd.DataFrame()
 
 
 if (R / "E1/cross_eval_runs.csv").exists():
@@ -71,10 +78,21 @@ if (R / "E5/e5a_summary.csv").exists():
     section("E5a noise train/test")
     s = pd.read_csv(R / "E5/e5a_summary.csv")
     print(md(s.groupby(["noise", "n_triangles"])[["train_err_mean", "test_err_mean", "test_psnr_mean"]].mean().reset_index()))
+else:
+    e5a = load_shard_csvs("e5_shards/*/E5/e5a_runs.csv")
+    if not e5a.empty:
+        section("E5a noise train/test (from e5_shards)")
+        print(md(e5a.pivot_table(index=["noise", "n_triangles"], columns="image", values=["train_err", "test_err"]).reset_index(), "{:.3f}"))
+
 if (R / "E5/e5b_summary.csv").exists():
     section("E5b transfer")
     s = pd.read_csv(R / "E5/e5b_summary.csv")
     print(md(s.groupby(["pair_variant", "mode"])[["best_err_mean", "elapsed_sec_mean"]].mean().reset_index()))
+else:
+    e5b = load_shard_csvs("e5_shards/*/E5/e5b_runs.csv")
+    if not e5b.empty:
+        section("E5b transfer (from e5_shards)")
+        print(md(e5b.pivot_table(index="pair_variant", columns="mode", values="best_err").reset_index(), "{:.3f}"))
 
 if (R / "E6/summary.csv").exists():
     section("E6 GA vs gradient vs memetic")
@@ -82,6 +100,24 @@ if (R / "E6/summary.csv").exists():
     print(md(s.pivot_table(index="method", columns="image", values="best_err_mean").reset_index()))
     print()
     print(md(s.groupby("method")[["best_err_mean", "psnr_mean", "elapsed_sec_mean"]].mean().reset_index()))
+else:
+    e6_paths = sorted(glob.glob(str(COLAB / "e6_shards/*/E6/runs.csv")))
+    if e6_paths:
+        section("E6 GA vs gradient vs memetic (from e6_shards)")
+        rows = []
+        for p in e6_paths:
+            df_r = pd.read_csv(p)
+            hp = Path(p).with_name("history.csv")
+            if hp.exists():
+                hdf = pd.read_csv(hp)
+                if "best_plastic_err" in hdf.columns and hdf["best_plastic_err"].notna().any():
+                    df_r["best_plastic_err"] = float(hdf["best_plastic_err"].dropna().iloc[-1])
+            rows.append(df_r)
+        e6 = pd.concat(rows, ignore_index=True)
+        print(md(e6.pivot_table(index="method", columns="image", values="best_err").reset_index(), "{:.3f}"))
+        if "best_plastic_err" in e6.columns:
+            print("\nBaldwin/Lamarck best_plastic_err (post-learning phenotype):")
+            print(md(e6.dropna(subset=["best_plastic_err"])[["image", "method", "best_err", "best_plastic_err", "elapsed_sec"]], "{:.4f}"))
 
 if (R / "E8").exists():
     section("E8 long runs")
@@ -92,3 +128,9 @@ if (R / "E8").exists():
         keys = [c for c in s.columns if c in ("method", "n_triangles", "N", "image")]
         if num and keys:
             print(md(s.groupby(keys)[num].mean().reset_index()))
+else:
+    e8 = load_shard_csvs("e8_shards/*/E8/runs.csv")
+    if not e8.empty:
+        section("E8 long runs (from e8_shards)")
+        e8_sorted = e8.sort_values(["image", "n_triangles", "method"])[["image", "n_triangles", "method", "best_err", "psnr", "elapsed_sec"]]
+        print(md(e8_sorted, "{:.4f}"))

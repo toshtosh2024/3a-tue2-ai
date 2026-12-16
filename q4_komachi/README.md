@@ -59,7 +59,7 @@ h3 は後半区間が単独で作れる値を複雑さ上限 `--pdb-cost`（二�
 
 ## 実行と成果物
 
-作業場所は `q4_komachi/`。ローカルでは以下の Python を使う。依存は Python 3.10+、NumPy、Matplotlib 3.7+、テスト用 pytest。配布解との照合だけは隣の `../materials/` の2本の Python を読む。
+作業場所は `q4_komachi/`。ローカルでは以下の Python を使う。依存は Python 3.11+、NumPy、Matplotlib 3.8+、テスト用 pytest。`materials/` がない環境でも「1〜7で100」の118解全列挙・厳密検算の自己完結テストが動作する（`materials/` が隣にある場合は配布スクリプト出力とも照合する）。
 
 ```sh
 PY=<repo>/.venv/bin/python
@@ -90,3 +90,16 @@ python -B plot_results.py production/precision --out production/figures
 python -B experiment.py precision --n 9 --modes ordered --concat 9 --max-size 8 --max-cost 16 --value-limit 1e10 --multiple 1024 --seconds 1200 --memory-mib 12288 --out production/all-splits --resume
 python -B plot_results.py production/all-splits --out production/figures
 ```
+
+## 本実験結果サマリ（`colab_results/`）
+
+Colab 本番出力は `colab_results/production/` に収録されており、`../report/analysis/q4_figs.py` でレポートの図表を再生成できる。すべての解は `fractions.Fraction` と50桁精度 `Decimal` で厳密検算済み。
+
+1. **探索アルゴリズムの比較（全660ケース: $N=4\sim9,\ \varepsilon=10^{-2}\sim10^{-6}$, 30秒・4 GiB上限）**:
+   - **A\*・h2**（許容的下界＋$\sqrt{2}$ 距離タイブレーク）は BFS と同じ最小演算回数の簡潔な式を保ちつつ、展開ノード数を **1〜2桁削減**（$\varepsilon=10^{-3}, N=9$ で BFS 159,932 に対し A\*・h1 が 25,933、A\*・h2 が **1,305**＝123倍削減）。BFS は $\varepsilon=10^{-4}, N\ge 8$ で OPEN が 100 万を超え時間上限に達した。
+   - **DFS** は浅い精度では高速だが `1*(2-(3/(4/(...))))` のような深い入れ子式（$g=7\sim8$）になりやすく、**非許容 PDB（h3）＋WA\*(w=5)** が厳しい許容誤差で最多発見数（$N=6\sim9$ の20条件中 **15件**）を達成した。
+   - 重複除去つき探索の全状態網羅により、この文法下では $N=4,\ \varepsilon\le 10^{-3}$ および $N=5,\ \varepsilon\le 10^{-4}$ に解が存在しないことも確定した。
+2. **区間・部分集合 DP と Pell 近似照合による高精度・美しい式**:
+   - **固定順 $N=9$ で 9 桁一致**（課題文の例 6 桁を +3 桁更新）を達成:
+     $$\left(\frac{1}{2\times 3!} + \frac{4}{(.5-6)\times 7!}\right)\times(8+9) = \frac{19601}{13860} \quad (\text{複雑さ } 11,\ \text{誤差 } 1.8\times 10^{-9})$$
+   - **自由順（数字の並べ替え可）**: $N=4\sim6$ で固定順より +1〜+2 桁向上し、$N=8$ では複雑さわずか 4 の `4756/(8!/12+3) = 4756/3363` で 7 桁、複雑さ 7 の `(1-2/6!)/.7-4/385 = 19601/13860` および複雑さ 9 の `(.283*5)/(.4/(6!-.7)+1) = 2035619/1439400` で **9 桁一致**に到達した（自由順 $N=9$ は探索空間爆発により計算時間・VM回収のため未完走）。

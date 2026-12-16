@@ -256,7 +256,7 @@ def iec_init(
         for _ in range(1, pop_size):
             candidate = base.copy(reset_eval=True)
             mutate_individual(
-                candidate, rng=rng, progress=0.0, mut_rate=max(0.15, mut_rate),
+                candidate, rng=rng, progress=0.0, mut_rate=mut_rate,
                 base_sigma=mutation_strength, sigma_schedule="constant",
                 variable_length=variable_length, n_min=3,
                 n_max=max(80, base.n_triangles * 2),

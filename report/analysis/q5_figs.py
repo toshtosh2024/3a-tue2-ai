@@ -3,6 +3,7 @@
 Reads q5_hp3d/colab_results/results/{main_slim,learning_budget,partial_lamarck}.jsonl and writes
 report/figs/q5/*.png; prints markdown tables to stdout.
 """
+import argparse
 import json
 import statistics as st
 from collections import defaultdict
@@ -15,9 +16,15 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "q5_hp3d/colab_results/results"
-OUT = ROOT / "report/figs/q5"
-OUT.mkdir(parents=True, exist_ok=True)
-plt.rcParams.update({"font.family": ["Hiragino Sans", "sans-serif"], "font.size": 9,
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", type=Path, default=ROOT / "report/figs/q5")
+ap.add_argument("--no-plots", action="store_true")
+ARGS = ap.parse_args() if __name__ == "__main__" else argparse.Namespace(out=ROOT / "report/figs/q5", no_plots=False)
+OUT = ARGS.out
+if not ARGS.no_plots:
+    OUT.mkdir(parents=True, exist_ok=True)
+JP_FONTS = ["Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", "IPAGothic", "VL Gothic", "TakaoPGothic", "DejaVu Sans", "sans-serif"]
+plt.rcParams.update({"font.family": JP_FONTS, "font.size": 9,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": 0.6})
 METHODS = ["darwin", "baldwin", "lamarck"]
@@ -69,6 +76,39 @@ for m in METHODS:
     print(f"| {LABEL[m]} | {g:,.0f} | {sec:.0f} | {ev:,.0f} |")
 print()
 
+# ---------- gap numbers for the text ----------
+for m in ["baldwin", "lamarck"]:
+    runs = by[("H1", m)]
+    gi = [r["generations"][-1] for r in runs]
+    print(m, "H1 final innate_mean", round(st.median(g["innate_mean"] for g in gi), 2),
+          "learned_mean", round(st.median(g["learned_mean"] for g in gi), 2))
+for m in ["baldwin", "lamarck"]:
+    allr = [r for r in main if r["algorithm"] == m and r["name"].startswith("H")]
+    gi = [r["generations"][-1] for r in allr]
+    print(m, "H1-10 final innate_mean", round(st.median(g["innate_mean"] for g in gi), 2),
+          "learned_mean", round(st.median(g["learned_mean"] for g in gi), 2))
+print()
+
+# ---------- Tables for learning budget / partial Lamarck ----------
+def table(rows, keyf, keyname):
+    g = defaultdict(list)
+    for r in rows:
+        g[(r["name"], keyf(r), r["algorithm"])].append(r["best_E"])
+    print(f"| 配列 | {keyname} | 方式 | 最良 $E$ 平均 ± SD | 最良 |")
+    print("|---|---:|---|---:|---:|")
+    for k in sorted(g, key=lambda k: (k[0], k[1], k[2])):
+        e = g[k]
+        print(f"| {k[0]} | {k[1]} | {k[2]} | {st.mean(e):.1f} ± {st.stdev(e):.1f} | {min(e)} |")
+    print()
+
+
+table(load("learning_budget.jsonl"), lambda r: r["config"]["steps"], "学習ステップ上限")
+pl = load("partial_lamarck.jsonl")
+table(pl, lambda r: r["config"]["writeback"], "書き戻し確率")
+
+if ARGS.no_plots:
+    raise SystemExit(0)
+
 # ---------- Fig 5-1: gap to reference ----------
 fig, ax = plt.subplots(figsize=(7.4, 3.1))
 rng = np.random.default_rng(0)
@@ -88,7 +128,8 @@ ax.axhline(0, color="#555", lw=0.8)
 ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False, markerscale=1.4)
 ax.set_ylim(-0.6, None)
 fig.tight_layout()
-fig.savefig(OUT / "q5_gap.png", dpi=200)
+if not ARGS.no_plots:
+    fig.savefig(OUT / "q5_gap.png", dpi=200)
 plt.close(fig)
 
 # ---------- Fig 5-2: convergence vs evaluations (H1, UM64) + Fig 5-3 innate/learned ----------
@@ -128,7 +169,8 @@ for ax, s in zip(axes, ["H1", "UM64"]):
 axes[0].set_ylabel("最良 $E$（10 試行の中央値）")
 axes[0].legend(frameon=False, loc="upper right")
 fig.tight_layout()
-fig.savefig(OUT / "q5_convergence.png", dpi=200)
+if not ARGS.no_plots:
+    fig.savefig(OUT / "q5_convergence.png", dpi=200)
 plt.close(fig)
 
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharey=True)
@@ -141,20 +183,9 @@ for ax, m in zip(axes, ["baldwin", "lamarck"]):
     ax.legend(frameon=False, loc="upper right")
 axes[0].set_ylabel("集団平均 $E$（中央値）")
 fig.tight_layout()
+fig.tight_layout()
 fig.savefig(OUT / "q5_innate_learned.png", dpi=200)
 plt.close(fig)
-
-# gap numbers for the text
-for m in ["baldwin", "lamarck"]:
-    runs = by[("H1", m)]
-    gi = [r["generations"][-1] for r in runs]
-    print(m, "H1 final innate_mean", round(st.median(g["innate_mean"] for g in gi), 2),
-          "learned_mean", round(st.median(g["learned_mean"] for g in gi), 2))
-for m in ["baldwin", "lamarck"]:
-    allr = [r for r in main if r["algorithm"] == m and r["name"].startswith("H")]
-    gi = [r["generations"][-1] for r in allr]
-    print(m, "H1-10 final innate_mean", round(st.median(g["innate_mean"] for g in gi), 2),
-          "learned_mean", round(st.median(g["learned_mean"] for g in gi), 2))
 
 # ---------- Fig 5-4: best H1 structure ----------
 best = min(by[("H1", "lamarck")], key=lambda r: r["best_E"])
@@ -170,22 +201,6 @@ ax.set_title(f"H1 の最良構造（ラマルク型, $E$={best['best_E']}）", f
 ax.set_xticks([]); ax.set_yticks([]); ax.set_zticks([])
 ax.legend(frameon=False, loc="lower left", fontsize=8)
 fig.tight_layout()
+fig.tight_layout()
 fig.savefig(OUT / "q5_structure.png", dpi=200)
 plt.close(fig)
-
-# ---------- Tables for learning budget / partial Lamarck ----------
-def table(rows, keyf, keyname):
-    g = defaultdict(list)
-    for r in rows:
-        g[(r["name"], keyf(r), r["algorithm"])].append(r["best_E"])
-    print(f"| 配列 | {keyname} | 方式 | 最良 $E$ 平均 ± SD | 最良 |")
-    print("|---|---:|---|---:|---:|")
-    for k in sorted(g, key=lambda k: (k[0], k[1], k[2])):
-        e = g[k]
-        print(f"| {k[0]} | {k[1]} | {k[2]} | {st.mean(e):.1f} ± {st.stdev(e):.1f} | {min(e)} |")
-    print()
-
-
-table(load("learning_budget.jsonl"), lambda r: r["config"]["steps"], "学習ステップ上限")
-pl = load("partial_lamarck.jsonl")
-table(pl, lambda r: r["config"]["writeback"], "書き戻し確率")

@@ -31,11 +31,26 @@ import numpy as np
 
 
 # =============================================================================
-# 1. フォント設定（macOS Hiragino Sans / Hiragino Maru Gothic Pro 優先、無ければ英語フォールバック）
+# 1. フォント設定（macOS Hiragino / Linux Noto・IPA・VL / Windows Yu Gothic・Meiryo 優先）
 # =============================================================================
+JP_FONT_CANDIDATES = [
+    "Hiragino Sans",
+    "Hiragino Maru Gothic Pro",
+    "Hiragino Kaku Gothic ProN",
+    "Noto Sans CJK JP",
+    "Noto Sans JP",
+    "IPAexGothic",
+    "IPAGothic",
+    "VL Gothic",
+    "TakaoPGothic",
+    "Yu Gothic",
+    "Meiryo",
+]
+
+
 def configure_japanese_font() -> bool:
     available = {f.name for f in fm.fontManager.ttflist}
-    for candidate in ["Hiragino Sans", "Hiragino Maru Gothic Pro", "Hiragino Kaku Gothic ProN"]:
+    for candidate in JP_FONT_CANDIDATES:
         if candidate in available:
             plt.rcParams["font.family"] = candidate
             plt.rcParams["axes.unicode_minus"] = False
@@ -372,34 +387,37 @@ def run_no_mutation_baseline(init_pop: List[Individual], max_gen: int = 12, seed
 # =============================================================================
 # 4. 検証アサーション & 手計算追跡用 Markdown 表の出力
 # =============================================================================
-def verify_and_format_tables(records: List[GenerationRecord]) -> str:
+def verify_and_format_tables(records: List[GenerationRecord], check_default_story: bool = True) -> str:
     # 理論満点個体 (わかめご飯 + 鶏の唐揚げ + 厚焼き玉子, x=8.0, y=8.0) = 100.0点の検算
     opt_br = evaluate_bento((1, 0, 0, 8.0, 8.0))
     assert opt_br.total == 100.0, f"Expected 100.0, got {opt_br.total}"
 
-    # 必須条件1: 第0世代には右上領域 (x>5, y>5) の個体が1つもない
-    assert all(not (ind[3] > 5.0 and ind[4] > 5.0) for ind, _ in records[0].ranked)
-
-    # 必須条件2: 第0→第1世代で交叉により谷を越えて大域解の山 (x>6, y>6) に跳躍する子が存在
-    g0_jumps = [
-        tr for tr in records[0].transitions_to_next
-        if not tr.is_elite and tr.child[3] > 6.0 and tr.child[4] > 6.0
-        and tr.child_breakdown.total > max(tr.parent1_score, tr.parent2_score) + 10.0
-    ]
-    assert len(g0_jumps) >= 1, "Crossover valley jump not found!"
-
-    # 必須条件3: 両親のどちらよりも点数が低い子が第1→第2世代に存在（選択・淘汰が数世代かけて効く理由）
-    worse_children = [
-        tr for g in records[:3] for tr in g.transitions_to_next
-        if not tr.is_elite and tr.parent1_rank != tr.parent2_rank
-        and tr.child_breakdown.total < min(tr.parent1_score, tr.parent2_score) - 3.0
-    ]
-    assert len(worse_children) >= 2, "Lower-than-both-parents child not found!"
-
-    # 必須条件4: エリート保存により最高点は単調非減少で推移し、第12世代で99.9点に達する
+    # エリート保存により最高点は任意のシードで単調非減少
     max_seq = [r.max_score for r in records]
     assert all(max_seq[i] <= max_seq[i + 1] for i in range(len(max_seq) - 1))
-    assert records[3].max_score >= 96.0 and records[-1].max_score >= 99.8
+
+    if check_default_story:
+        # 必須条件1: 第0世代には右上領域 (x>5, y>5) の個体が1つもない
+        assert all(not (ind[3] > 5.0 and ind[4] > 5.0) for ind, _ in records[0].ranked)
+
+        # 必須条件2: 第0→第1世代で交叉により谷を越えて大域解の山 (x>6, y>6) に跳躍する子が存在
+        g0_jumps = [
+            tr for tr in records[0].transitions_to_next
+            if not tr.is_elite and tr.child[3] > 6.0 and tr.child[4] > 6.0
+            and tr.child_breakdown.total > max(tr.parent1_score, tr.parent2_score) + 10.0
+        ]
+        assert len(g0_jumps) >= 1, "Crossover valley jump not found!"
+
+        # 必須条件3: 両親のどちらよりも点数が低い子が第1→第2世代に存在（選択・淘汰が数世代かけて効く理由）
+        worse_children = [
+            tr for g in records[:3] for tr in g.transitions_to_next
+            if not tr.is_elite and tr.parent1_rank != tr.parent2_rank
+            and tr.child_breakdown.total < min(tr.parent1_score, tr.parent2_score) - 3.0
+        ]
+        assert len(worse_children) >= 2, "Lower-than-both-parents child not found!"
+
+        # 必須条件4: 第3世代で96点以上、第12世代で99.9点に達する
+        assert records[3].max_score >= 96.0 and records[-1].max_score >= 99.8
 
     lines: List[str] = []
     lines.append("# お弁当コンテスト ミニGA 実行・検算データ（`bento_ga.py` 自動生成）\n")
@@ -1145,27 +1163,41 @@ def plot_fig4_fitness_history(
 # 10. エントリポイント
 # =============================================================================
 def main() -> None:
+    import argparse
+
     base_dir = Path(__file__).resolve().parent
-    figs_dir = base_dir / "figs"
+    parser = argparse.ArgumentParser(description="お弁当コンテスト ミニGA シミュレータ & 図表生成")
+    parser.add_argument("--seed", type=int, default=39328, help="乱数シード（既定: 39328）")
+    parser.add_argument("--pop-size", type=int, default=6, help="集団サイズ（既定: 6）")
+    parser.add_argument("--generations", type=int, default=12, help="最大世代数（既定: 12）")
+    parser.add_argument("--hc-seed", type=int, default=7, help="比較用山登り法の乱数シード（既定: 7）")
+    parser.add_argument("--out-dir", type=Path, default=base_dir / "figs", help="図の出力ディレクトリ")
+    parser.add_argument("--tables-out", type=Path, default=base_dir / "tables_output.md", help="数値表の出力パス")
+    parser.add_argument("--no-plots", action="store_true", help="図の生成をスキップし数値計算・検算のみ実行")
+    args = parser.parse_args()
 
-    records = run_bento_ga(seed=39328, pop_size=6, max_gen=12)
+    is_default = (args.seed == 39328 and args.pop_size == 6 and args.generations == 12)
+    records = run_bento_ga(seed=args.seed, pop_size=args.pop_size, max_gen=args.generations)
     init_pop = [ind for ind, _ in records[0].ranked]
-    hc_scores, hc_xy_path = run_hill_climbing_baseline(records[0].ranked[0][0], max_gen=12, seed=7)
-    no_mut_scores = run_no_mutation_baseline(init_pop, max_gen=12, seed=39328)
+    hc_scores, hc_xy_path = run_hill_climbing_baseline(records[0].ranked[0][0], max_gen=args.generations, seed=args.hc_seed)
+    no_mut_scores = run_no_mutation_baseline(init_pop, max_gen=args.generations, seed=args.seed)
 
-    md_tables = verify_and_format_tables(records)
-    tables_path = base_dir / "tables_output.md"
+    md_tables = verify_and_format_tables(records, check_default_story=is_default)
+    tables_path = args.tables_out
+    tables_path.parent.mkdir(parents=True, exist_ok=True)
     tables_path.write_text(md_tables, encoding="utf-8")
     print(md_tables)
 
-    plot_fig1_ga_flow(figs_dir, records)
-    plot_fig2_crossover_mutation(figs_dir)
-    plot_fig3_landscape_generations(figs_dir, records, hc_xy_path)
-    plot_fig4_fitness_history(figs_dir, records, hc_scores, no_mut_scores)
-
-    print(f"[OK] 日本語フォント適用: {HAS_JP_FONT} ({plt.rcParams['font.family']})")
+    if not args.no_plots:
+        figs_dir = args.out_dir
+        if is_default:
+            plot_fig1_ga_flow(figs_dir, records)
+            plot_fig2_crossover_mutation(figs_dir)
+            plot_fig3_landscape_generations(figs_dir, records, hc_xy_path)
+        plot_fig4_fitness_history(figs_dir, records, hc_scores, no_mut_scores)
+        print(f"[OK] 日本語フォント適用: {HAS_JP_FONT} ({plt.rcParams['font.family']})")
+        print(f"[OK] 図出力先: {figs_dir}")
     print(f"[OK] 数値表出力先: {tables_path}")
-    print(f"[OK] 図出力先: {figs_dir} (PNG & SVG 計8ファイル生成完了)")
 
 
 if __name__ == "__main__":
