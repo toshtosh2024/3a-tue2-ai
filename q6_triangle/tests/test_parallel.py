@@ -107,3 +107,64 @@ def test_merge_concatenates_raw_rows_and_recomputes_summary(tmp_path: Path) -> N
     assert len(runs) == 2
     assert summary.loc[0, "best_err_mean"] == pytest.approx(0.15)
     assert (stage / "images" / "target_geometric.png").read_bytes() == b"same-target"
+
+
+def test_merge_e6_allows_optional_best_plastic_err_in_history(tmp_path: Path) -> None:
+    """Darwin/Adam shards lack best_plastic_err in history.csv while Baldwin/Lamarck include it."""
+    shard_darwin = tmp_path / "s0"
+    shard_baldwin = tmp_path / "s1"
+    for root, method, include_plastic in [
+        (shard_darwin, "darwin_ga", False),
+        (shard_baldwin, "baldwin_ga", True),
+    ]:
+        exp_dir = root / "E6"
+        (exp_dir / "images").mkdir(parents=True)
+        pd.DataFrame(
+            [
+                {
+                    "image": "geometric",
+                    "method": method,
+                    "seed": 0,
+                    "best_err": 0.12,
+                    "best_plastic_err": 0.10 if include_plastic else 0.12,
+                    "l1": 0.12,
+                    "elapsed_sec": 1.5,
+                    "image_path": f"images/geometric_{method}_seed0.png",
+                }
+            ]
+        ).to_csv(exp_dir / "runs.csv", index=False)
+        hist_row: dict[str, object] = {
+            "image": "geometric",
+            "method": method,
+            "seed": 0,
+            "generation": 1,
+            "evals": 16,
+            "elapsed_sec": 1.0,
+            "best_fitness": 0.12,
+            "best_err": 0.12,
+        }
+        if include_plastic:
+            hist_row["best_plastic_err"] = 0.10
+        hist_row.update({"mean_fitness": 0.15, "best_n": 10, "mean_n": 10.0})
+        pd.DataFrame([hist_row]).to_csv(exp_dir / "history.csv", index=False)
+
+    args = SimpleNamespace(
+        device="cpu",
+        size=32,
+        budget=16,
+        pop_size=8,
+        n_triangles=10,
+        seeds=[0],
+        images=["geometric"],
+        workers=2,
+        metric="l1",
+        e6_methods=["darwin_ga", "baldwin_ga"],
+    )
+    stage = tmp_path / "stage" / "E6"
+    merge_shards("E6", args, [shard_darwin, shard_baldwin], stage)
+    merged_hist = pd.read_csv(stage / "history.csv")
+    merged_summary = pd.read_csv(stage / "summary.csv")
+    assert len(merged_hist) == 2
+    assert "best_plastic_err" in merged_hist.columns
+    assert "best_plastic_err_mean" in merged_summary.columns
+

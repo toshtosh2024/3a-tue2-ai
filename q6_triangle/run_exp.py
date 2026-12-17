@@ -887,7 +887,7 @@ def run_e6(args: argparse.Namespace, dev: torch.device, out_root: Path) -> dict[
     runs_df = pd.DataFrame(run_rows)
     hist_df = pd.DataFrame(hist_rows)
     summary_df = _summarize_df(
-        runs_df, ["image", "method"], ["best_err", "l1", "l2", "lab", "ssim", "psnr", "elapsed_sec"]
+        runs_df, ["image", "method"], ["best_err", "best_plastic_err", "l1", "l2", "lab", "ssim", "psnr", "elapsed_sec"]
     )
     runs_df.to_csv(exp_dir / "runs.csv", index=False)
     summary_df.to_csv(exp_dir / "summary.csv", index=False)

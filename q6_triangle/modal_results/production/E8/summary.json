@@ -1,0 +1,40 @@
+{
+  "experiment": "E8",
+  "device": "cuda",
+  "size": 128,
+  "budget": 250000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0
+  ],
+  "images": [
+    "astronaut",
+    "chelsea",
+    "geometric"
+  ],
+  "parallel_workers": 8,
+  "metric": "l1",
+  "n_runs": 12,
+  "e8_budget": 250000,
+  "e8_n_list": [
+    20,
+    50,
+    100
+  ],
+  "e8_methods": [
+    "standard_ga",
+    "lamarck_ga"
+  ],
+  "e8_crossover": "spatial",
+  "e8_snapshots": [
+    1000,
+    10000,
+    100000
+  ],
+  "e8_highres_size": 512,
+  "e8_local_steps": 4,
+  "e8_local_top_k": 4,
+  "e8_local_lr": 0.04,
+  "e8_log_interval": 20
+}
