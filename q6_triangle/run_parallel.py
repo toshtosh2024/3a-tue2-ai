@@ -255,9 +255,13 @@ def _copy_artifacts(shard_exp_dirs: Iterable[Path], stage_dir: Path) -> None:
                 shutil.copy2(source, destination)
 
 
+OPTIONAL_HISTORY_COLUMNS = {"best_plastic_err", "test_err"}
+
+
 def _read_merged_csv(shard_exp_dirs: list[Path], filename: str) -> pd.DataFrame:
     frames: list[pd.DataFrame] = []
     expected_columns: list[str] | None = None
+    is_history = "history" in filename
     for directory in shard_exp_dirs:
         source = directory / filename
         if not source.exists():
@@ -267,11 +271,25 @@ def _read_merged_csv(shard_exp_dirs: list[Path], filename: str) -> pd.DataFrame:
         if expected_columns is None:
             expected_columns = columns
         elif columns != expected_columns:
-            raise RuntimeError(f"CSV schema mismatch in {source}: {columns} != {expected_columns}")
+            if is_history:
+                base_curr = [c for c in columns if c not in OPTIONAL_HISTORY_COLUMNS]
+                base_exp = [c for c in expected_columns if c not in OPTIONAL_HISTORY_COLUMNS]
+                if base_curr == base_exp:
+                    for col in columns:
+                        if col not in expected_columns:
+                            expected_columns.append(col)
+                else:
+                    raise RuntimeError(f"CSV schema mismatch in {source}: {columns} != {expected_columns}")
+            else:
+                raise RuntimeError(f"CSV schema mismatch in {source}: {columns} != {expected_columns}")
         frames.append(frame)
     if not frames:
         return pd.DataFrame()
-    return pd.concat(frames, ignore_index=True)
+    merged = pd.concat(frames, ignore_index=True)
+    if is_history and expected_columns is not None:
+        ordered = [c for c in expected_columns if c in merged.columns]
+        merged = merged[ordered]
+    return merged
 
 
 def _assert_unique(df: pd.DataFrame, filename: str, columns: list[str]) -> None:
@@ -331,7 +349,21 @@ def _discover_raw_csvs(exp: str, shard_exp_dirs: list[Path]) -> tuple[str, ...]:
 
 
 def _write_summaries(exp: str, frames: dict[str, pd.DataFrame], stage_dir: Path) -> None:
-    metric_values = ["best_err", "l2", "l1", "lab", "edge_l1", "ssim", "ms_l1", "saliency_l1", "lpips", "clip", "psnr", "elapsed_sec"]
+    metric_values = [
+        "best_err",
+        "best_plastic_err",
+        "l2",
+        "l1",
+        "lab",
+        "edge_l1",
+        "ssim",
+        "ms_l1",
+        "saliency_l1",
+        "lpips",
+        "clip",
+        "psnr",
+        "elapsed_sec",
+    ]
     if exp == "E1":
         summary = _summarize(frames["cross_eval_runs.csv"], ["image", "train_metric"], metric_values)
         summary.to_csv(stage_dir / "cross_eval_summary.csv", index=False)
