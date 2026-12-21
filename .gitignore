@@ -25,3 +25,6 @@ q5_hp3d/results/quick/
 q5_hp3d/results/main.jsonl
 q4_komachi/results/main.jsonl
 q6_triangle/results/main.jsonl
+
+# Q5 plotting, pytest and compilation caches
+q5_hp3d/.cache/
