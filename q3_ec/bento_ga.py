@@ -3,7 +3,7 @@
 bento_ga.py — 第3問「お弁当コンテスト」ミニ遺伝的アルゴリズム (GA) シミュレータ & 図表生成スクリプト
 
 実行方法:
-    <repo>/.venv/bin/python bento_ga.py
+    python q3_ec/bento_ga.py [--tables-only]
 
 出力:
     - 標準出力および tables_output.md : 第0〜第3世代の全個体・全遺伝操作の検証済み数値表（Markdown形式）
@@ -15,9 +15,12 @@ bento_ga.py — 第3問「お弁当コンテスト」ミニ遺伝的アルゴリ
 
 from __future__ import annotations
 
+import argparse
 import math
 import random
+import statistics
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 from typing import List, Tuple
 
@@ -31,11 +34,14 @@ import numpy as np
 
 
 # =============================================================================
-# 1. フォント設定（macOS Hiragino Sans / Hiragino Maru Gothic Pro 優先、無ければ英語フォールバック）
+# 1. フォント設定（macOS Hiragino / Noto CJK を優先）
 # =============================================================================
 def configure_japanese_font() -> bool:
     available = {f.name for f in fm.fontManager.ttflist}
-    for candidate in ["Hiragino Sans", "Hiragino Maru Gothic Pro", "Hiragino Kaku Gothic ProN"]:
+    for candidate in [
+        "Hiragino Sans", "Hiragino Maru Gothic Pro", "Hiragino Kaku Gothic ProN",
+        "Noto Sans CJK JP", "Noto Serif CJK JP",
+    ]:
         if candidate in available:
             plt.rcParams["font.family"] = candidate
             plt.rcParams["axes.unicode_minus"] = False
@@ -190,22 +196,32 @@ class GenerationRecord:
         return sum(b.total for _, b in self.ranked) / len(self.ranked)
 
 
-def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> List[GenerationRecord]:
+def draw_bento(rng: random.Random) -> Individual:
+    """初期集団とランダム探索で同じくじを使う。"""
+    return (
+        rng.randrange(len(STAPLES)),
+        rng.randrange(len(MAINS)),
+        rng.randrange(len(SIDES)),
+        round(rng.uniform(0.5, 9.0), 1),
+        round(rng.uniform(0.5, 9.0), 1),
+    )
+
+
+def crossover(a: Individual, b: Individual) -> Individual:
+    """固定した2ブロック（主食・塩味｜主菜・副菜・辛さ）を継ぐ。"""
+    return (a[0], b[1], b[2], a[3], b[4])
+
+
+def run_bento_ga(
+    seed: int = 39328, pop_size: int = 6, max_gen: int = 12,
+    *, mutation: bool = True, recombine: bool = True,
+) -> List[GenerationRecord]:
     rng = random.Random(seed)
-    pop: List[Individual] = [
-        (
-            rng.randrange(4),
-            rng.randrange(4),
-            rng.randrange(4),
-            round(rng.uniform(0.5, 9.0), 1),
-            round(rng.uniform(0.5, 9.0), 1),
-        )
-        for _ in range(pop_size)
-    ]
+    pop = [draw_bento(rng) for _ in range(pop_size)]
+    evaluated = [(ind, evaluate_bento(ind)) for ind in pop]
 
     records: List[GenerationRecord] = []
     for gen in range(max_gen + 1):
-        evaluated = [(ind, evaluate_bento(ind)) for ind in pop]
         evaluated.sort(key=lambda z: z[1].total, reverse=True)
 
         # スケーリング付きルーレット選択重み w_i = max(1.0, 総合点 - 45.0)
@@ -215,10 +231,8 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
 
         transitions: List[ChildRecord] = []
         if gen < max_gen:
-            next_pop: List[Individual] = []
             # 1) エリート保存: 第1位個体をそのまま次世代に残す
             elite_ind, elite_br = evaluated[0]
-            next_pop.append(elite_ind)
             transitions.append(
                 ChildRecord(
                     slot_in_next_gen=1,
@@ -246,12 +260,12 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
                 p1, br1 = evaluated[i1]
                 p2, br2 = evaluated[i2]
 
-                # 1点交叉: 主食は親A、主菜・副菜は親B ／ 味付けは塩味xを親A、辛さyを親Bから継承
-                pre_mut = (p1[0], p2[1], p2[2], p1[3], p2[4])
+                # 交叉なしの場合も親を2回抽選し、親Aのコピーだけを使う。
+                pre_mut = crossover(p1, p2) if recombine else p1
                 child_list = list(pre_mut)
 
                 dish_mut_str = "なし"
-                if rng.random() < 0.35:
+                if mutation and rng.random() < 0.35:
                     slot = rng.choices([0, 1, 2], weights=[1, 1, 3], k=1)[0]
                     old_v = int(child_list[slot])
                     new_v = rng.randrange(4)
@@ -261,7 +275,7 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
                     )
 
                 xy_mut_str = "なし"
-                if rng.random() < 0.55:
+                if mutation and rng.random() < 0.55:
                     old_x, old_y = float(child_list[3]), float(child_list[4])
                     dx = rng.gauss(0, 1.0)
                     dy = rng.gauss(0, 1.0)
@@ -278,7 +292,6 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
                     float(child_list[4]),
                 )
                 child_br = evaluate_bento(child_ind)
-                next_pop.append(child_ind)
                 transitions.append(
                     ChildRecord(
                         slot_in_next_gen=c_idx,
@@ -296,7 +309,6 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
                         child_breakdown=child_br,
                     )
                 )
-            pop = next_pop
 
         records.append(
             GenerationRecord(
@@ -306,17 +318,21 @@ def run_bento_ga(seed: int = 39328, pop_size: int = 6, max_gen: int = 12) -> Lis
                 transitions_to_next=transitions,
             )
         )
+        # 記録済みの点を使い、子の二重採点とエリートの再採点を避ける。
+        evaluated = [(tr.child, tr.child_breakdown) for tr in transitions]
     return records
 
 
-def run_hill_climbing_baseline(start_ind: Individual, max_gen: int = 12, seed: int = 7) -> Tuple[List[float], List[Tuple[float, float]]]:
+def run_hill_climbing_baseline(
+    start_ind: Individual, max_gen: int = 12, seed: int = 7, *, start_score: float | None = None,
+) -> Tuple[List[float], List[Tuple[float, float]]]:
     """
     比較実験1: 1個体・山登り法（微小変更のみを行い、改悪は棄却する局所探索）
     第0世代1位個体からスタートすると、味付けが局所解 (2.0, 2.0) に吸い寄せられて谷を越えられない様子を確認する。
     """
     rng = random.Random(seed)
     cur = start_ind
-    cur_sc = evaluate_bento(cur).total
+    cur_sc = evaluate_bento(cur).total if start_score is None else start_score
     scores = [cur_sc]
     xy_path = [(cur[3], cur[4])]
     for _ in range(max_gen):
@@ -340,33 +356,70 @@ def run_hill_climbing_baseline(start_ind: Individual, max_gen: int = 12, seed: i
     return scores, xy_path
 
 
-def run_no_mutation_baseline(init_pop: List[Individual], max_gen: int = 12, seed: int = 39328) -> List[float]:
-    """
-    比較実験2: 突然変異なし GA（選択＋交叉＋エリート保存のみ）
-    初期集団に存在しない『厚焼き玉子(V0)』や細かな味付け調整が永遠に現れず、途中で頭打ちになることを確認する。
-    """
-    rng = random.Random(seed)
-    # 初期集団生成分の乱数をスキップして同じ乱数系列に揃える
-    for _ in range(len(init_pop)):
-        rng.randrange(4); rng.randrange(4); rng.randrange(4)
-        rng.uniform(0.5, 9.0); rng.uniform(0.5, 9.0)
+def exact_optimum() -> Tuple[float, int]:
+    """加法分離できるので献立64通り、味付け101²通りを別々に全探索する。"""
+    menu_scores = []
+    for s, m, v in product(range(len(STAPLES)), range(len(MAINS)), range(len(SIDES))):
+        score = evaluate_bento((s, m, v, 0.0, 0.0))
+        menu_scores.append(score.dish_taste + score.color_pts + score.cost_pts)
+    seasoning_scores = [
+        seasoning_score_exact(ix / 10, iy / 10)[2] for ix, iy in product(range(101), repeat=2)
+    ]
+    best_menu, best_seasoning = max(menu_scores), max(seasoning_scores)
+    count = menu_scores.count(best_menu) * seasoning_scores.count(best_seasoning)
+    return best_menu + best_seasoning, count
 
-    pop = list(init_pop)
-    max_scores: List[float] = []
-    for gen in range(max_gen + 1):
-        evaluated = sorted([(ind, evaluate_bento(ind)) for ind in pop], key=lambda z: z[1].total, reverse=True)
-        max_scores.append(evaluated[0][1].total)
-        if gen == max_gen:
-            break
-        weights = [max(1.0, br.total - 45.0) for _, br in evaluated]
-        next_pop = [evaluated[0][0]]
-        for _ in range(len(pop) - 1):
-            i1 = rng.choices(range(len(pop)), weights=weights, k=1)[0]
-            i2 = rng.choices(range(len(pop)), weights=weights, k=1)[0]
-            p1, p2 = evaluated[i1][0], evaluated[i2][0]
-            next_pop.append((p1[0], p2[1], p2[2], p1[3], p2[4]))
-        pop = next_pop
-    return max_scores
+
+def crossover_bound(initial: List[Individual]) -> Tuple[int, float]:
+    """変異なしなら何世代後でも初期の2ブロックの直積内に限られる。"""
+    reachable = {crossover(a, b) for a, b in product(initial, repeat=2)}
+    return len(reachable), max(evaluate_bento(ind).total for ind in reachable)
+
+
+def paired_trial(seed: int) -> Tuple[str, dict[str, float]]:
+    """初期6食を揃え、各手法に追加60食を与えたときの最高点。"""
+    ga = run_bento_ga(seed)
+    start, score = ga[0].ranked[0]
+    # 初期集団を作った乱数列の先頭を山登りに再利用しない。
+    hc, _ = run_hill_climbing_baseline(start, seed=10_000 + seed, start_score=score.total)
+    rng = random.Random(seed)
+    initial = [draw_bento(rng) for _ in range(6)]
+    assert sorted(initial) == sorted(ind for ind, _ in ga[0].ranked)
+    random_best = max(score.total, max(evaluate_bento(draw_bento(rng)).total for _ in range(60)))
+    basin = "定番の山" if score.f1_raw >= score.f2_raw else "旨辛の山"
+    return basin, {
+        "GA": ga[-1].max_score,
+        "交叉なし": run_bento_ga(seed, recombine=False)[-1].max_score,
+        "突然変異なし": run_bento_ga(seed, mutation=False)[-1].max_score,
+        "山登り": hc[-1],
+        "ランダム": random_best,
+    }
+
+
+def comparison_table(trials: int = 200) -> str:
+    pairs = [paired_trial(seed) for seed in range(trials)]
+    runs = [run for _, run in pairs]
+    lines = [
+        f"初期6食＋追加60食。seed 0〜{trials - 1} の各試行の最高点を集計。勝敗は同じ初期集団のGAから見た数。", "",
+        "| 手法 | 平均 | 中央値 | 99点以上の回数 | GAの勝／分／負 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for method in runs[0]:
+        values = [run[method] for run in runs]
+        wins = sum(run["GA"] > run[method] for run in runs)
+        draws = sum(run["GA"] == run[method] for run in runs)
+        record = "―" if method == "GA" else f"{wins}／{draws}／{trials - wins - draws}"
+        lines.append(
+            f"| {method} | {statistics.mean(values):.2f} | {statistics.median(values):.2f} "
+            f"| {sum(v >= 99 for v in values)} | {record} |"
+        )
+    lines += ["", "| 初期1位の味付け | 回数 | GA平均 | 山登り平均 | ランダム平均 |", "|---|---:|---:|---:|---:|"]
+    for basin in ("定番の山", "旨辛の山"):
+        group = [run for label, run in pairs if label == basin]
+        if group:
+            means = [statistics.mean(row[k] for row in group) for k in ("GA", "山登り", "ランダム")]
+            lines.append(f"| {basin} | {len(group)} | {means[0]:.2f} | {means[1]:.2f} | {means[2]:.2f} |")
+    return "\n".join(lines)
 
 
 # =============================================================================
@@ -390,7 +443,7 @@ def verify_and_format_tables(records: List[GenerationRecord]) -> str:
 
     # 必須条件3: 両親のどちらよりも点数が低い子が第1→第2世代に存在（選択・淘汰が数世代かけて効く理由）
     worse_children = [
-        tr for g in records[:3] for tr in g.transitions_to_next
+        tr for tr in records[1].transitions_to_next
         if not tr.is_elite and tr.parent1_rank != tr.parent2_rank
         and tr.child_breakdown.total < min(tr.parent1_score, tr.parent2_score) - 3.0
     ]
@@ -399,7 +452,7 @@ def verify_and_format_tables(records: List[GenerationRecord]) -> str:
     # 必須条件4: エリート保存により最高点は単調非減少で推移し、第12世代で99.9点に達する
     max_seq = [r.max_score for r in records]
     assert all(max_seq[i] <= max_seq[i + 1] for i in range(len(max_seq) - 1))
-    assert records[3].max_score >= 96.0 and records[-1].max_score >= 99.8
+    assert records[3].max_score == 96.6 and records[-1].max_score == 99.9
 
     lines: List[str] = []
     lines.append("# お弁当コンテスト ミニGA 実行・検算データ（`bento_ga.py` 自動生成）\n")
@@ -464,6 +517,18 @@ def verify_and_format_tables(records: List[GenerationRecord]) -> str:
         lines.append(
             f"| 第{r.gen}世代 | **{best_br.total:.1f}** | {r.avg_score:.1f} | {worst_br.total:.1f} | {menu_s} | $({best_ind[3]:.1f}, {best_ind[4]:.1f})$ |"
         )
+    initial = [ind for ind, _ in records[0].ranked]
+    opt, count = exact_optimum()
+    size, ceiling = crossover_bound(initial)
+    fifth = records[4].transitions_to_next[4]
+    lines.extend([
+        "\n## 4. 図の実行例（seed 39328）の検算と別の初期集団での比較\n",
+        f"- 全探索での最高点：{opt:.1f} 点（丸め後の満点は {count} 通り）。",
+        f"- 固定交叉で初期集団から作れる {size} 通りの最高点：{ceiling:.1f} 点。",
+        f"- 第4→5世代の子5：{fifth.mutated_dish_info}、味付け {fifth.child[3:]}、"
+        f"合計 {fifth.child_breakdown.total:.1f} 点。\n",
+        comparison_table(),
+    ])
     return "\n".join(lines) + "\n"
 
 
@@ -1145,19 +1210,24 @@ def plot_fig4_fitness_history(
 # 10. エントリポイント
 # =============================================================================
 def main() -> None:
+    parser = argparse.ArgumentParser(description="お弁当GAの検算と図表の生成")
+    parser.add_argument("--tables-only", action="store_true", help="図を上書きせず数値表だけ再生成")
+    args = parser.parse_args()
     base_dir = Path(__file__).resolve().parent
     figs_dir = base_dir / "figs"
 
     records = run_bento_ga(seed=39328, pop_size=6, max_gen=12)
-    init_pop = [ind for ind, _ in records[0].ranked]
-    hc_scores, hc_xy_path = run_hill_climbing_baseline(records[0].ranked[0][0], max_gen=12, seed=7)
-    no_mut_scores = run_no_mutation_baseline(init_pop, max_gen=12, seed=39328)
-
     md_tables = verify_and_format_tables(records)
     tables_path = base_dir / "tables_output.md"
     tables_path.write_text(md_tables, encoding="utf-8")
     print(md_tables)
 
+    if args.tables_only:
+        return
+
+    start, score = records[0].ranked[0]
+    hc_scores, hc_xy_path = run_hill_climbing_baseline(start, seed=7, start_score=score.total)
+    no_mut_scores = [r.max_score for r in run_bento_ga(mutation=False)]
     plot_fig1_ga_flow(figs_dir, records)
     plot_fig2_crossover_mutation(figs_dir)
     plot_fig3_landscape_generations(figs_dir, records, hc_xy_path)
