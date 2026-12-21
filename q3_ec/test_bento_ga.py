@@ -8,6 +8,13 @@ from q3_ec import bento_ga as ga
 
 
 class BentoTest(unittest.TestCase):
+    def test_short_run_table(self):
+        records = ga.run_bento_ga(seed=42, pop_size=4, max_gen=2)
+        table = ga.verify_and_format_tables(records, check_default_story=False)
+        self.assertIn("第0世代〜第2世代", table)
+        self.assertIn("4個体平均", table)
+        self.assertNotIn("seed 39328", table)
+
     def test_exact_maximum_and_rounding(self):
         self.assertEqual(ga.exact_optimum(), (100.0, 37))
         self.assertEqual(ga.evaluate_bento((1, 0, 0, 8.0, 8.0)).total, 100.0)

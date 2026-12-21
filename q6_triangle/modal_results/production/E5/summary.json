@@ -1,0 +1,19 @@
+{
+  "experiment": "E5",
+  "device": "cuda",
+  "size": 128,
+  "budget": 40000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0
+  ],
+  "images": [
+    "astronaut",
+    "geometric"
+  ],
+  "parallel_workers": 8,
+  "metric": "l1",
+  "e5a_runs": 36,
+  "e5b_runs": 12
+}

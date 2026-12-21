@@ -30,9 +30,10 @@ def mini_set():
 def test_mini_count_and_every_witness(mini_set):
     assert len(mini_set) == 118
     for line in mini_set:
-        expr = line.split(" = ")[0]
+        expr, rhs = line.split(" = ")
+        assert rhs == "100"
         assert "".join(c for c in expr if c.isdigit()) == "1234567"
-        assert exact(expr) == 100
+        assert exact(expr, factorial_max=0) == 100
 
 
 def test_reference_solutions(mini_set):

@@ -2,6 +2,7 @@
 
 usage: .venv/bin/python report/analysis/q4_figs.py
 """
+import argparse
 import csv
 import glob
 import pathlib
@@ -13,9 +14,9 @@ import matplotlib.pyplot as plt
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RES = ROOT / "q4_komachi" / "colab_results" / "production"
 OUT = ROOT / "report" / "figs" / "q4"
-OUT.mkdir(parents=True, exist_ok=True)
 PAL = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-plt.rcParams.update({"font.family": ["Hiragino Sans", "sans-serif"], "font.size": 9,
+JP_FONTS = ["Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", "IPAGothic", "VL Gothic", "TakaoPGothic", "DejaVu Sans", "sans-serif"]
+plt.rcParams.update({"font.family": JP_FONTS, "font.size": 9,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": 0.6})
 
@@ -103,6 +104,13 @@ def pareto_figure():
 
 
 if __name__ == "__main__":
-    search_figure()
-    pareto_figure()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=pathlib.Path, default=OUT)
+    ap.add_argument("--no-plots", action="store_true")
+    args = ap.parse_args()
+    if not args.no_plots:
+        OUT = args.out
+        OUT.mkdir(parents=True, exist_ok=True)
+        search_figure()
+        pareto_figure()
     print(success_table())

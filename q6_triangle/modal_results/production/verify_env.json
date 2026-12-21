@@ -1,0 +1,53 @@
+{
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "gpu_tier": "A100-40GB",
+  "total_vram_gib": 39.52,
+  "cuda_version": "13.2",
+  "torch_version": "2.15.0+cu132",
+  "python_version": "3.12.16",
+  "pytest": {
+    "returncode": 0,
+    "elapsed_sec": 35.15,
+    "stdout_tail": "..........................................................               [100%]\n=============================== warnings summary ===============================\ntests/test_review_r2.py::test_compiled_hard_renderer_matches_eager\n  /usr/local/lib/python3.12/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.\n    warn_once(FP_FUSION_DEFAULT_WARNING)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n58 passed, 1 warning in 32.67s\n",
+    "stderr_tail": ""
+  },
+  "bench": {
+    "elapsed_sec": 207.69,
+    "equivalence": {
+      "mean_abs_diff": 7.793603984396213e-09,
+      "pixel_fraction_over_threshold": 7.629394644936838e-07,
+      "threshold": 0.001
+    },
+    "measurements": [
+      {
+        "compile": "on",
+        "compile_seconds": 15.223274887000002,
+        "device": "cuda",
+        "engine": "tensor",
+        "evals_per_sec": 24254.643231891892,
+        "evaluations": 20000,
+        "n_triangles": 50,
+        "pop_size": 80,
+        "seconds": 0.8245843819999976,
+        "size": 128,
+        "steady_evals_per_sec": 24254.643231891892,
+        "steady_seconds": 0.8245843819999976
+      },
+      {
+        "compile": "on",
+        "compile_seconds": 122.615041096,
+        "device": "cuda",
+        "engine": "legacy",
+        "evals_per_sec": 2509.634876972397,
+        "evaluations": 20000,
+        "n_triangles": 50,
+        "pop_size": 80,
+        "seconds": 7.969286761000006,
+        "size": 128,
+        "steady_evals_per_sec": 2509.634876972397,
+        "steady_seconds": 7.969286761000006
+      }
+    ]
+  },
+  "gpu_elapsed_sec": 243.12
+}

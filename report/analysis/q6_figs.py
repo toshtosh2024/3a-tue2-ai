@@ -1,4 +1,5 @@
 """Q6 report figures from E8 shards and the IEC sessions (written by the integrator, Claude)."""
+import argparse
 import csv
 import glob
 import json
@@ -11,9 +12,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 C = ROOT / "q6_triangle/colab_results"
-OUT = ROOT / "report/figs/q6"
-OUT.mkdir(parents=True, exist_ok=True)
-plt.rcParams.update({"font.family": ["Hiragino Sans", "sans-serif"], "font.size": 8})
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", type=Path, default=ROOT / "report/figs/q6")
+ap.add_argument("--no-plots", action="store_true")
+ARGS = ap.parse_args() if __name__ == "__main__" else argparse.Namespace(out=ROOT / "report/figs/q6", no_plots=False)
+OUT = ARGS.out
+if not ARGS.no_plots:
+    OUT.mkdir(parents=True, exist_ok=True)
+JP_FONTS = ["Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "IPAexGothic", "IPAGothic", "VL Gothic", "TakaoPGothic", "DejaVu Sans", "sans-serif"]
+plt.rcParams.update({"font.family": JP_FONTS, "font.size": 8})
 
 runs = []
 for f in sorted(glob.glob(str(C / "e8_shards/*/E8/runs.csv"))):
@@ -26,6 +33,17 @@ print("| 画像 | 三角形数 | 方式 | L1 誤差 | PSNR (dB) | 実行秒 |")
 print("|---|---:|---|---:|---:|---:|")
 for r in sorted(runs, key=lambda r: (r["image"], int(r["n_triangles"]), r["method"])):
     print(f"| {r['image']} | {r['n_triangles']} | {r['method']} | {float(r['best_err']):.4f} | {float(r['psnr']):.1f} | {float(r['elapsed_sec']):.0f} |")
+
+s1, s2 = C / "iec_chelsea", C / "iec_chelsea_low"
+for name, sdir in [("strong", s1), ("weak", s2)]:
+    h = json.load(open(sdir / "history.json"))
+    agree = sum(min(range(len(g["candidate_l1"])), key=lambda i: g["candidate_l1"][i]) in g["selected"] for g in h)
+    print(name, "generations", len(h), "L1-argmin among selected:", agree,
+          "selected L1:", [round(min(g["candidate_l1"][i] for i in g["selected"]), 4) for g in h],
+          "pop mean:", [round(sum(g["candidate_l1"]) / len(g["candidate_l1"]), 4) for g in h])
+
+if ARGS.no_plots:
+    raise SystemExit(0)
 
 # ---- fig: progression snapshots (N=100 standard GA) + high-res final ----
 imgs = ["astronaut", "chelsea", "geometric"]
@@ -44,7 +62,8 @@ for i, im in enumerate(imgs):
         if i == 0:
             ax.set_title(cols[j], fontsize=7.5)
 fig.tight_layout(pad=0.3)
-fig.savefig(OUT / "q6_e8_progress.png", dpi=220)
+if not ARGS.no_plots:
+    fig.savefig(OUT / "q6_e8_progress.png", dpi=220)
 plt.close(fig)
 
 # ---- fig: N comparison for chelsea (20/50/100) ----
@@ -60,7 +79,8 @@ for ax in axes:
     for s in ax.spines.values():
         s.set_visible(False)
 fig.tight_layout(pad=0.3)
-fig.savefig(OUT / "q6_e8_ntri.png", dpi=220)
+if not ARGS.no_plots:
+    fig.savefig(OUT / "q6_e8_ntri.png", dpi=220)
 plt.close(fig)
 
 # ---- fig: IEC ----
@@ -87,14 +107,9 @@ for ax, (im, t) in zip(axes, panels):
     for s in ax.spines.values():
         s.set_visible(False)
 fig.tight_layout(pad=0.6)
-fig.savefig(OUT / "q6_iec.png", dpi=220, bbox_inches="tight")
+if not ARGS.no_plots:
+    fig.savefig(OUT / "q6_iec.png", dpi=220, bbox_inches="tight")
 plt.close(fig)
-
-for name, h in [("strong", h1), ("weak", h2)]:
-    agree = sum(min(range(len(g["candidate_l1"])), key=lambda i: g["candidate_l1"][i]) in g["selected"] for g in h)
-    print(name, "generations", len(h), "L1-argmin among selected:", agree,
-          "selected L1:", [round(min(g["candidate_l1"][i] for i in g["selected"]), 4) for g in h],
-          "pop mean:", [round(sum(g["candidate_l1"]) / len(g["candidate_l1"]), 4) for g in h])
 
 # ---- fig: E1 grid (seed 0) ----
 E1 = C / "results/production/E1"
@@ -116,5 +131,6 @@ if E1.exists():
             if i == 0:
                 ax.set_title(t, fontsize=6.5)
     fig.tight_layout(pad=0.25)
-    fig.savefig(OUT / "q6_e1_grid.png", dpi=220, bbox_inches="tight")
+    if not ARGS.no_plots:
+        fig.savefig(OUT / "q6_e1_grid.png", dpi=220, bbox_inches="tight")
     plt.close(fig)

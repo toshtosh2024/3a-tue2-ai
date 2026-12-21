@@ -1,0 +1,27 @@
+{
+  "experiment": "E6",
+  "device": "cuda",
+  "size": 128,
+  "budget": 20000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "images": [
+    "astronaut",
+    "chelsea",
+    "geometric"
+  ],
+  "parallel_workers": 8,
+  "methods": [
+    "darwin_ga",
+    "adam_soft",
+    "baldwin_ga",
+    "lamarck_ga"
+  ],
+  "metric": "l1",
+  "n_runs": 36
+}

@@ -1,5 +1,6 @@
 # environment / caches
 .venv/
+.cache/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -25,6 +26,15 @@ q5_hp3d/results/quick/
 q5_hp3d/results/main.jsonl
 q4_komachi/results/main.jsonl
 q6_triangle/results/main.jsonl
+q6_triangle/modal_results/smoke/
+q6_triangle/modal_results/*/.shards/
+q6_triangle/modal_results/*/E*/images*/
+q6_triangle/modal_results/*/E*/figures/
+q6_triangle/modal_results/*/E*/snapshots/
+q6_triangle/modal_results/*/E*/highres/
+q6_triangle/modal_results/*/E*/genotypes/
+q6_triangle/modal_results/*/E*/*history*.csv
+q6_triangle/modal_results/*/E7/session_*/
 
 # Q5 plotting, pytest and compilation caches
 q5_hp3d/.cache/

@@ -48,11 +48,16 @@ bash experiments/production.sh
 | 学習予算 | UM48、H1、H8 | Baldwin、Lamarck、steps=1, 4, 16, 64 | 0–4 | 1,000,000 | `learning_budget.jsonl` |
 | 部分 Lamarck | UM48、H1、H8 | steps=32、書き戻し確率0.1, 0.25, 0.5 | 0–4 | 1,000,000 | `partial_lamarck.jsonl` |
 
-計585試行。中断後は同じコマンドで再開できる。最後に3ファイルをまとめて読み、表と図を `results/figures_main/`、`figures_learning_budget/`、`figures_partial_lamarck/` に書く。解析だけをやり直す例は次のとおり。
+計585試行。中断後は同じコマンドで再開できる。最後に3ファイルをまとめて読み、表と図を `results/figures_main/`、`figures_learning_budget/`、`figures_partial_lamarck/` に書く。リポジトリに収録済みの Colab 本番ログ（`colab_results/results/`、主実験は容量削減版の `main_slim.jsonl`）から解析・図表を再生成する例は次のとおり。
 
 ```sh
-python analyze.py results/{main,learning_budget,partial_lamarck}.jsonl \
-  --out results --split-by-input --representatives easy20 UM48 H1 H8
+# q5_hp3d 内の解析スクリプトで全配列の集計表・検定・図を再生成
+<repo>/.venv/bin/python analyze.py \
+  colab_results/results/{main_slim,learning_budget,partial_lamarck}.jsonl \
+  --out /tmp/q5_repro --split-by-input --representatives easy20 UM48 H1 H8
+
+# レポート第5章用の集計表出力
+<repo>/.venv/bin/python ../report/analysis/q5_figs.py --no-plots
 ```
 
 `--representatives` は3軸収束図を作る配列を選ぶ引数。省略すると全配列を描く。全配列の表と他の図はどちらでも出力する。`--split-by-input` を省くと同一条件をファイル横断で集計して1か所に出す。
@@ -94,6 +99,16 @@ python analyze.py results/{main,learning_budget,partial_lamarck}.jsonl \
 
 集団の学習・多様性は完了した世代を使い、後半では集計に残る seed 数が減り得る。1 seed の縮小版では四分位帯は線と重なる。
 
+## 本実験結果サマリ（`colab_results/results/`、全585試行）
+
+1. **同一評価予算（200万エネルギー評価 × 10 seed）での解品質**:
+   - 易しい `easy20`（$E=-11$）と `UM36`（$E^{*}=-18$）では全方式がほぼ全試行で基準値に到達。
+   - 48残基以上の全12配列（`UM48`, `UM64`, `H1`〜`H10`）すべてで、平均最良エネルギーは **Lamarck < Baldwin < Darwin** の順となった（Mann–Whitney U 検定・Holm 補正で Darwin vs Lamarck は 12/12 配列で $p<0.01$、Darwin vs Baldwin は 12/12 配列で $p<0.05$、Baldwin vs Lamarck は `UM48` [$p=0.059$] を除く 11/12 配列で $p<0.05$）。
+   - **Lamarck 型**は `H1`（$-32$）・`H5`（$-32$）・`H7`（$-32$）・`H10`（$-33$）の4配列で課題指定の既知最小エネルギーに到達し、`UM64` でも $-58$ に到達した（Darwin・Baldwin は `H1`〜`H10` で既知最小値への到達 0 件）。
+2. **世代数・実時間・遺伝的同化の検証**:
+   - `H1`〜`H10`（200万評価）の中央値は、Darwin が **20,409世代・264秒**（7,561 評価/秒）に対し、Baldwin は **38世代・52秒**（38,700 評価/秒）、Lamarck は **44世代・51秒**（39,187 評価/秒）であり、局所探索の評価単価が24回転交叉より軽いため実時間でも Lamarck が約5倍高速だった。
+   - **遺伝的同化の有無**: Baldwin 型では学習後集団平均が約 $-21.4$ まで下がる一方、生得（学習前）集団平均は $-3.5 \to -5.8$ にとどまり、約40世代・学習コスト無しの条件下では第1段階（学習による選択誘導）のみが確認され、第2段階（遺伝的同化）は見られなかった。
+   - **学習ステップ上限（100万評価）**: Baldwin は $1 \to 64$ ステップで単調改善したのに対し、Lamarck は $4 \sim 16$ ステップ付近で最良となった。
 ### 提出レポートの数値を再検算する
 
 `q5_hp3d/` で `python verify_report.py` を実行する（Python 3.10 以降、標準ライブラリのみ）。Colab の 585 試行と追加実験の 30 試行で実験条件の組合せ・欠損・重複、最良座標の長さ・自己回避・結合長、改善イベントと終了理由の整合性を確認する。採点は GA の実装を呼ばず、全ての非連続 H ペアのマンハッタン距離を調べる。過去の中間解の座標は保存していないので、再採点できるのは各試行の最良解だけである。

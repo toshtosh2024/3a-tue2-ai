@@ -1,0 +1,23 @@
+[project]
+name = "3a-tue2-ai"
+version = "0.1.0"
+description = "東京大学 伊庭研究室「人工知能」第一回レポート（第2〜6問）実装・実験・レポート生成環境"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "pandas>=2.1",
+    "numba>=0.59",
+    "torch>=2.2",
+    "scikit-image>=0.22",
+    "opencv-python-headless>=4.8",
+    "Pillow>=10.0",
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "pytest>=8.0",
+]
+
+[tool.uv]
+package = false
