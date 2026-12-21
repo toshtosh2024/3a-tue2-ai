@@ -67,19 +67,26 @@ def _write_html_gallery(
     pop_size: int,
     metrics_list: list[dict[str, float]],
     has_target: bool,
+    show_metrics: bool = False,
 ) -> Path:
     gen_sub = f"gen_{gen:03d}"
     cards_html = []
     for idx in range(pop_size):
-        l1_v = metrics_list[idx].get("l1", 0.0)
-        n_v = int(metrics_list[idx].get("n_triangles", 0))
+        # Do not give the judge the objective scores before the visual choice.
+        meta = ""
+        if show_metrics:
+            item = metrics_list[idx]
+            label = f"N={int(item['n_triangles'])}"
+            if "l1" in item:
+                label += f" &middot; L1={item['l1']:.4f}"
+            meta = f'<div class="meta">{label}</div>'
         cards_html.append(
             f"""
             <label class="card">
               <input type="checkbox" name="cand" value="{idx}" onchange="updateCmd()">
               <div class="badge">#{idx}</div>
               <img src="{gen_sub}/cand_{idx}.png" alt="Candidate {idx}">
-              <div class="meta">N={n_v} &middot; L1={l1_v:.4f}</div>
+              {meta}
             </label>
             """
         )
@@ -196,6 +203,7 @@ def _render_and_save_generation(
         pop_size=len(candidates),
         metrics_list=cand_metrics,
         has_target=target_np is not None,
+        show_metrics=config_meta.get("show_metrics", False),
     )
 
     # Save machine-readable manifest for VLM / external judge scripts
@@ -233,6 +241,7 @@ def iec_init(
     init_from: str | Path | None = None,
     init_mutation_strength: float | None = None,
     compile_mode: str = "auto",
+    show_metrics: bool = False,
 ) -> dict[str, Any]:
     """Initialize a new IEC session and write generation 0 candidates + HTML + state.json."""
     sdir = Path(session_dir)
@@ -244,6 +253,9 @@ def iec_init(
     if image and image.lower() != "none":
         target_np = load_target_image(image, size=size)
         save_image_png(target_np, sdir / "target.png")
+        # The gallery PNG is quantized. Retain the same float target for every
+        # generation so carrying an elite forward cannot change its error.
+        np.save(sdir / "target.npy", target_np, allow_pickle=False)
         bg_np = compute_mean_color(target_np)
     else:
         bg_np = np.array([0.5, 0.5, 0.5], dtype=np.float32)
@@ -282,6 +294,8 @@ def iec_init(
         "sigma": sigma,
         "seed": seed,
         "compile": compile_mode,
+        "show_metrics": show_metrics,
+        "float_target": target_np is not None,
         "init_from": str(init_from) if init_from is not None else None,
         "init_mutation_strength": init_mutation_strength,
     }
@@ -386,7 +400,10 @@ def iec_step(
 
     target_np: np.ndarray | None = None
     target_path = sdir / "target.png"
-    if target_path.exists():
+    if cfg.get("float_target"):
+        target_np = np.load(sdir / "target.npy", allow_pickle=False)
+    elif state.get("target_image") and target_path.exists():
+        # Legacy sessions only stored the preview.
         target_np = load_target_image(str(target_path), size=(height, width))
 
     history = list(state.get("selection_history", []))
@@ -425,6 +442,8 @@ def main() -> None:
         p_init.add_argument("--pop-size", type=int, default=9)
         p_init.add_argument("--n-triangles", type=int, default=40)
         p_init.add_argument("--fixed-length", action="store_true")
+        p_init.add_argument("--show-metrics", action="store_true",
+                            help="Reveal triangle counts and L1 scores in the HTML gallery")
         p_init.add_argument("--crossover", type=str, default="spatial", choices=["none", "uniform", "spatial"])
         p_init.add_argument("--mut-rate", type=float, default=0.18)
         p_init.add_argument("--sigma", type=float, default=0.10)
@@ -459,6 +478,7 @@ def main() -> None:
             init_from=args.init_from,
             init_mutation_strength=args.init_mutation_strength,
             compile_mode=args.compile,
+            show_metrics=args.show_metrics,
         )
         print(f"[IEC] Initialized Gen 0 at {manifest['html_gallery']} (grid: {manifest['grid_image']})")
     elif args.cmd == "step":
@@ -486,6 +506,7 @@ def main() -> None:
             init_from=args.init_from,
             init_mutation_strength=args.init_mutation_strength,
             compile_mode=args.compile,
+            show_metrics=args.show_metrics,
         )
         print(f"[IEC] Open {manifest['html_gallery']} in a browser to view candidates.")
         while True:
