@@ -11,8 +11,8 @@ gpt6-luna,gpt-6-luna,GPT,6,luna,deliberate,high,false,0,0,0,10,0
 gpt6-luna,gpt-6-luna,GPT,6,luna,deliberate,high,true,0,0,0,10,0
 gpt6-luna,gpt-6-luna,GPT,6,luna,quick,low,false,0,1,0,9,0
 gpt6-luna,gpt-6-luna,GPT,6,luna,quick,low,true,0,4,0,6,0
-gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,deliberate,high,false,0,0,0,6,4
-gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,deliberate,high,true,0,0,0,5,5
+gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,deliberate,high,false,0,0,0,10,0
+gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,deliberate,high,true,0,0,0,10,0
 gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,quick,low,false,0,0,0,10,0
 gpt62-astra,gpt-6.2-astra,GPT,6.2,astra,quick,low,true,0,0,0,10,0
 gpt62-sol,gpt-6.2-sol,GPT,6.2,sol,deliberate,high,false,0,0,0,10,0

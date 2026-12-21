@@ -53,13 +53,13 @@ class ShortcutTests(unittest.TestCase):
             output = subprocess.check_output([sys.executable, "-B", str(ROOT / "audit.py"),
                                               "--export", str(forms)], text=True)
             stats = json.loads(output)
-            self.assertEqual((stats["correct"], stats["scored"]), (1216, 1250))
-            self.assertEqual(stats["votes_claude_deepseek"], {"00": 11, "01": 8, "10": 1, "11": 166})
-            self.assertAlmostEqual(stats["kappa"], 0.6847457627)
-            self.assertEqual(stats["free_final"], 175)
+            self.assertEqual((stats["correct"], stats["scored"]), (1308, 1344))
+            self.assertEqual(stats["votes_claude_deepseek"], {"00": 12, "01": 9, "10": 1, "11": 182})
+            self.assertAlmostEqual(stats["kappa"], 0.6807511737)
+            self.assertEqual(stats["free_final"], 191)
             self.assertEqual(stats["quick_both_reality_correct_FT"], {"00": 1, "01": 2, "10": 9, "11": 47})
-            self.assertEqual(stats["controls_correct_out_of"]["explanation"], [27, 33])
-            self.assertEqual(stats["matched_quick_deliberate"]["gpt62-astra"], {"11": 22})
+            self.assertEqual(stats["controls_correct_out_of"]["explanation"], [30, 36])
+            self.assertEqual(stats["matched_quick_deliberate"]["gpt62-astra"], {"11": 110, "10": 2})
             for weather in WEATHER:
                 path = forms / f"{weather}.jsonl"
                 self.assertEqual(len(load_bank(path)), 51)
