@@ -1,0 +1,13 @@
+image,pair_variant,mode,best_err_mean,best_err_std,elapsed_sec_mean,elapsed_sec_std
+astronaut,recolor,shape_frozen_refit,0.06638619303703308,,1.0355488259999959,
+astronaut,recolor,warm_start_full,0.0634571760892868,,1.5684777670000045,
+astronaut,recolor,scratch,0.07363438606262207,,1.5621315979999935,
+astronaut,shift_recolor,shape_frozen_refit,0.08954482525587082,,1.045543065000004,
+astronaut,shift_recolor,warm_start_full,0.06434373557567596,,1.5506204949999898,
+astronaut,shift_recolor,scratch,0.06919197738170624,,1.5672188799999986,
+geometric,recolor,shape_frozen_refit,0.03420287370681763,,1.1893277919999719,
+geometric,recolor,warm_start_full,0.042896851897239685,,1.818618889999982,
+geometric,recolor,scratch,0.03620531037449837,,1.8201831140000309,
+geometric,shift_recolor,shape_frozen_refit,0.06387299299240112,,1.2104120010000088,
+geometric,shift_recolor,warm_start_full,0.03684624284505844,,1.7727174769999579,
+geometric,shift_recolor,scratch,0.04284580796957016,,1.7713008639999543,

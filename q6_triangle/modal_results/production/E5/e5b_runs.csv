@@ -1,0 +1,13 @@
+image,pair_variant,mode,seed,best_err,source_a_err,total_evals,elapsed_sec,image_path
+astronaut,recolor,shape_frozen_refit,0,0.06638619303703308,0.07250284403562546,40000,1.0355488259999959,images_e5b/astronaut_recolor_shape_frozen_refit_seed0.png
+astronaut,recolor,warm_start_full,0,0.0634571760892868,0.07250284403562546,40000,1.5684777670000045,images_e5b/astronaut_recolor_warm_start_full_seed0.png
+astronaut,recolor,scratch,0,0.07363438606262207,0.07250284403562546,40000,1.5621315979999935,images_e5b/astronaut_recolor_scratch_seed0.png
+astronaut,shift_recolor,shape_frozen_refit,0,0.08954482525587082,0.07250284403562546,40000,1.045543065000004,images_e5b/astronaut_shift_recolor_shape_frozen_refit_seed0.png
+astronaut,shift_recolor,warm_start_full,0,0.06434373557567596,0.07250284403562546,40000,1.5506204949999898,images_e5b/astronaut_shift_recolor_warm_start_full_seed0.png
+astronaut,shift_recolor,scratch,0,0.06919197738170624,0.07250284403562546,40000,1.5672188799999986,images_e5b/astronaut_shift_recolor_scratch_seed0.png
+geometric,recolor,shape_frozen_refit,0,0.03420287370681763,0.03455717861652374,40000,1.1893277919999719,images_e5b/geometric_recolor_shape_frozen_refit_seed0.png
+geometric,recolor,warm_start_full,0,0.042896851897239685,0.03455717861652374,40000,1.818618889999982,images_e5b/geometric_recolor_warm_start_full_seed0.png
+geometric,recolor,scratch,0,0.03620531037449837,0.03455717861652374,40000,1.8201831140000309,images_e5b/geometric_recolor_scratch_seed0.png
+geometric,shift_recolor,shape_frozen_refit,0,0.06387299299240112,0.03455717861652374,40000,1.2104120010000088,images_e5b/geometric_shift_recolor_shape_frozen_refit_seed0.png
+geometric,shift_recolor,warm_start_full,0,0.03684624284505844,0.03455717861652374,40000,1.7727174769999579,images_e5b/geometric_shift_recolor_warm_start_full_seed0.png
+geometric,shift_recolor,scratch,0,0.04284580796957016,0.03455717861652374,40000,1.7713008639999543,images_e5b/geometric_shift_recolor_scratch_seed0.png

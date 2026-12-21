@@ -1,0 +1,37 @@
+{
+  "experiment": "E1",
+  "device": "cuda",
+  "size": 128,
+  "budget": 60000,
+  "pop_size": 80,
+  "n_triangles": 50,
+  "seeds": [
+    0,
+    1
+  ],
+  "images": [
+    "astronaut",
+    "chelsea",
+    "geometric"
+  ],
+  "parallel_workers": 8,
+  "train_metrics": [
+    "l2",
+    "l1",
+    "lab",
+    "edge_l1",
+    "ssim",
+    "ms_l1",
+    "saliency_l1"
+  ],
+  "eval_metrics": [
+    "l2",
+    "l1",
+    "lab",
+    "edge_l1",
+    "ssim",
+    "ms_l1",
+    "saliency_l1"
+  ],
+  "n_runs": 42
+}
