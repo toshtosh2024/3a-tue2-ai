@@ -1,6 +1,6 @@
 <h1 class="title">人工知能 第一回レポート</h1>
 
-<p style="text-align:center">提出日: 2026年12月　　学籍番号: <b>（記入）</b>　　氏名: <b>（記入）</b></p>
+<p style="text-align:center">提出日: 2026年12月　　学籍番号: <b>03260973</b>　　氏名: <b>塩見利家</b></p>
 
 ## 解答した問題
 
