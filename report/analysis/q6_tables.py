@@ -1,9 +1,9 @@
-"""Q6 report tables from the production results and completed Colab shards.
+"""Q6 report tables from the production results (written by the integrator, Claude).
 
-usage: python q6_tables.py [results_dir]   (default q6_triangle/colab_results/results/production)
-Prints markdown tables to stdout; falls back to q6_triangle/colab_results/e{5,6,8}_shards when needed.
+usage: python q6_tables.py <results_dir>   (default q6_triangle/colab_results/results/production)
+Prints markdown tables to stdout; missing experiments are skipped.
 """
-import glob
+import json
 import sys
 from pathlib import Path
 
@@ -27,11 +27,6 @@ def section(name):
     print(f"\n### {name}\n")
 
 
-def load_shard_csvs(pattern: str) -> pd.DataFrame:
-    paths = sorted(glob.glob(str(COLAB / pattern)))
-    return pd.concat([pd.read_csv(p) for p in paths], ignore_index=True) if paths else pd.DataFrame()
-
-
 if (R / "E1/cross_eval_runs.csv").exists():
     section("E1 cross evaluation")
     d = pd.read_csv(R / "E1/cross_eval_runs.csv")
@@ -46,8 +41,13 @@ if (R / "E1/cross_eval_runs.csv").exists():
     # per image ranks
     pi = d.groupby(["image", "train_metric"])[METRICS].mean()
     rk = pi.groupby(level=0).rank().mean(axis=1).unstack(0)
+    rk["mean_of_ranks"] = rk.mean(axis=1)
     print()
     print(md(rk.loc[METRICS].reset_index(), "{:.2f}"))
+    print("Raw L1:", m.l1.round(6).to_dict())
+    paired = d.pivot(index=["image", "seed"], columns="train_metric", values="l1")
+    if {"l1", "saliency_l1"} <= set(paired):
+        print("Saliency beats L1 on raw L1:", (paired.saliency_l1 < paired.l1).sum(), "/", len(paired))
     print("n runs", len(d), "evals", d["total_evals"].median(), "N", d["n_triangles"].median())
 
 if (R / "E2/runs.csv").exists() or (R / "E2/summary.csv").exists():
@@ -64,12 +64,14 @@ if (R / "E3/summary.csv").exists():
     print(md(s.groupby("method")[["best_err_mean", "psnr_mean", "elapsed_sec_mean"]].mean().reset_index()))
     if (R / "E3/runs.csv").exists():
         rr = pd.read_csv(R / "E3/runs.csv")
-        print("\nE3 runs columns:", list(rr.columns)[:12], "n", len(rr))
+        print(md(rr.groupby("method")[["best_err", "l1", "psnr"]].mean().reset_index()))
+        print(md(rr.pivot(index=["image", "seed"], columns="method", values="best_err").reset_index()))
 
 if (R / "E4/lambda_runs.csv").exists():
     section("E4 lambda / NSGA-II")
     lr = pd.read_csv(R / "E4/lambda_runs.csv")
-    print(md(lr.groupby("lambda_n")[["n_triangles", "err"]].mean().reset_index()))
+    print(md(lr[["image", "lambda_n", "n_triangles", "err"]], "{:.6f}"))
+    print(md(lr.groupby("lambda_n")[["n_triangles", "err"]].mean().reset_index(), "{:.6f}"))
     pf = pd.read_csv(R / "E4/nsga2_pareto.csv")
     print()
     print(md(pf.groupby(["image", "n_triangles"])["err"].min().unstack(0).reset_index()))
@@ -78,21 +80,10 @@ if (R / "E5/e5a_summary.csv").exists():
     section("E5a noise train/test")
     s = pd.read_csv(R / "E5/e5a_summary.csv")
     print(md(s.groupby(["noise", "n_triangles"])[["train_err_mean", "test_err_mean", "test_psnr_mean"]].mean().reset_index()))
-else:
-    e5a = load_shard_csvs("e5_shards/*/E5/e5a_runs.csv")
-    if not e5a.empty:
-        section("E5a noise train/test (from e5_shards)")
-        print(md(e5a.pivot_table(index=["noise", "n_triangles"], columns="image", values=["train_err", "test_err"]).reset_index(), "{:.3f}"))
-
 if (R / "E5/e5b_summary.csv").exists():
     section("E5b transfer")
     s = pd.read_csv(R / "E5/e5b_summary.csv")
     print(md(s.groupby(["pair_variant", "mode"])[["best_err_mean", "elapsed_sec_mean"]].mean().reset_index()))
-else:
-    e5b = load_shard_csvs("e5_shards/*/E5/e5b_runs.csv")
-    if not e5b.empty:
-        section("E5b transfer (from e5_shards)")
-        print(md(e5b.pivot_table(index="pair_variant", columns="mode", values="best_err").reset_index(), "{:.3f}"))
 
 if (R / "E6/summary.csv").exists():
     section("E6 GA vs gradient vs memetic")
@@ -100,24 +91,6 @@ if (R / "E6/summary.csv").exists():
     print(md(s.pivot_table(index="method", columns="image", values="best_err_mean").reset_index()))
     print()
     print(md(s.groupby("method")[["best_err_mean", "psnr_mean", "elapsed_sec_mean"]].mean().reset_index()))
-else:
-    e6_paths = sorted(glob.glob(str(COLAB / "e6_shards/*/E6/runs.csv")))
-    if e6_paths:
-        section("E6 GA vs gradient vs memetic (from e6_shards)")
-        rows = []
-        for p in e6_paths:
-            df_r = pd.read_csv(p)
-            hp = Path(p).with_name("history.csv")
-            if hp.exists():
-                hdf = pd.read_csv(hp)
-                if "best_plastic_err" in hdf.columns and hdf["best_plastic_err"].notna().any():
-                    df_r["best_plastic_err"] = float(hdf["best_plastic_err"].dropna().iloc[-1])
-            rows.append(df_r)
-        e6 = pd.concat(rows, ignore_index=True)
-        print(md(e6.pivot_table(index="method", columns="image", values="best_err").reset_index(), "{:.3f}"))
-        if "best_plastic_err" in e6.columns:
-            print("\nBaldwin/Lamarck best_plastic_err (post-learning phenotype):")
-            print(md(e6.dropna(subset=["best_plastic_err"])[["image", "method", "best_err", "best_plastic_err", "elapsed_sec"]], "{:.4f}"))
 
 if (R / "E8").exists():
     section("E8 long runs")
@@ -128,9 +101,50 @@ if (R / "E8").exists():
         keys = [c for c in s.columns if c in ("method", "n_triangles", "N", "image")]
         if num and keys:
             print(md(s.groupby(keys)[num].mean().reset_index()))
-else:
-    e8 = load_shard_csvs("e8_shards/*/E8/runs.csv")
-    if not e8.empty:
-        section("E8 long runs (from e8_shards)")
-        e8_sorted = e8.sort_values(["image", "n_triangles", "method"])[["image", "n_triangles", "method", "best_err", "psnr", "elapsed_sec"]]
-        print(md(e8_sorted, "{:.4f}"))
+
+# E5, E6 and E8 timed out before the parallel runner could merge their CSVs.
+# Report completed runs only; never silently substitute the small smoke results.
+def shards(exp, file, keys, count, budget):
+    files = sorted(COLAB.glob(f"{exp.lower()}_shards/*/{exp}/{file}.csv"))
+    data = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    if (len(data) != count or data.duplicated(keys + ["seed"]).any()
+            or not data.total_evals.eq(budget).all()):
+        raise ValueError(f"Unexpected completed runs or evaluation budget: {exp}/{file}")
+    return data
+
+
+if len(sys.argv) == 1:
+    section("E5a and E5b: completed Colab runs")
+    noise = shards("E5", "e5a_runs", ["image", "noise", "n_triangles"], 28, 40000)
+    print(md(noise[["image", "noise", "n_triangles", "train_err", "test_err"]]))
+    transfer = shards("E5", "e5b_runs", ["image", "pair_variant", "mode"], 6, 40000)
+    print(md(transfer.pivot(index=["image", "pair_variant"], columns="mode", values="best_err").reset_index()))
+    section("E5c: held-out pixels on CPU")
+    hold = pd.read_csv(ROOT / "q6_triangle/results/E5c/runs.csv")
+    paired = hold.pivot(index=["image", "seed"], columns="train_metric", values="test_l1")
+    if (paired.shape != (10, 2) or paired.isna().any().any() or not hold.total_evals.eq(8000).all()
+            or not hold.train_pixels.eq(1024).all() or not hold.test_pixels.eq(8192).all()):
+        raise ValueError("Missing or inconsistent CPU holdout runs")
+    cols = ["train_l1", "test_l1", "repeated_fit_l1", "nearest_input_l1"]
+    means = hold.groupby(["image", "train_metric"])[cols].mean()
+    means["test_sd"] = hold.groupby(["image", "train_metric"]).test_l1.std()
+    print(md(means.reset_index(), "{:.5f}"))
+    print("Saliency beats L1:", (paired.saliency_l1 < paired.l1).groupby(level=0).sum().to_dict())
+    print("Redraw beats repeated fit:", (hold.test_l1 < hold.repeated_fit_l1).sum(), "/", len(hold))
+    section("E6: genotype, learned phenotype and time")
+    e6 = shards("E6", "runs", ["image", "method"], 8, 20000)
+    hist = pd.concat([pd.read_csv(p).tail(1) for p in sorted(COLAB.glob("e6_shards/*/E6/history.csv"))])
+    e6 = e6.merge(hist[["image", "method", "seed", "generation", "best_plastic_err"]],
+                  on=["image", "method", "seed"], validate="one_to_one")
+    print(md(e6[["image", "method", "generation", "best_err", "best_plastic_err", "elapsed_sec"]]))
+    print("Mean seconds per method:", e6.groupby("method").elapsed_sec.mean().to_dict())
+    section("E7: VLM choices")
+    for folder in ("iec_chelsea", "iec_chelsea_low"):
+        history = json.loads((COLAB / folder / "history.json").read_text())
+        for event in history:
+            scores, picks = event["candidate_l1"], event["selected"]
+            print(folder, event["generation"], "chosen:", [scores[i] for i in picks],
+                  "minimum picked:", scores.index(min(scores)) in picks, "average:", sum(scores)/len(scores))
+    section("E8: completed Colab runs")
+    e8 = shards("E8", "runs", ["image", "method", "n_triangles"], 11, 250000)
+    print(md(e8[["image", "n_triangles", "method", "l1", "psnr", "elapsed_sec"]]))

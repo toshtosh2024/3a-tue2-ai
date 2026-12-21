@@ -37,6 +37,12 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="kind", required=True)
     subs.add_parser("examples")
+    b = subs.add_parser("balanced", help="exact DP on balanced groups of digits (C++17)")
+    b.add_argument("--n", nargs="+", type=int, choices=(3, 5, 7, 9), default=[9])
+    b.add_argument("--modes", nargs="+", choices=("ordered", "free"), default=["ordered", "free"])
+    b.add_argument("--child-cost", type=int, choices=range(10), default=5)
+    b.add_argument("--seconds", type=float, default=600, help="timeout per case")
+    b.add_argument("--out", type=Path, required=True, help="output JSON file")
     for kind in ("search", "precision"):
         p = subs.add_parser(kind)
         p.add_argument("--n", type=int, nargs="+", default=[4], choices=range(1, 10))
@@ -50,7 +56,7 @@ def arguments():
         if kind == "search":
             p.add_argument("--eps", type=float, nargs="+", default=EPSILONS)
             p.add_argument("--algorithms", nargs="+", choices=ALGORITHMS, default=ALGORITHMS)
-            p.add_argument("--heuristics", nargs="+", choices=HEURISTICS, default=HEURISTICS)
+            p.add_argument("--heuristics", nargs="+", choices=HEURISTICS + ("h4",), default=HEURISTICS)
             p.add_argument("--round-places", type=int, default=12)
             p.add_argument("--no-closed", dest="closed", action="store_false")
             p.add_argument("--pdb-cost", type=int, default=2)
@@ -61,6 +67,10 @@ def arguments():
             p.add_argument("--value-limit", type=float, default=1e9)
             p.add_argument("--multiple", type=int, default=128)
     args = parser.parse_args()
+    if args.kind == "balanced":
+        if not math.isfinite(args.seconds) or args.seconds <= 0:
+            parser.error("seconds must be positive and finite")
+        return args
     if args.kind != "examples":
         try:
             Grammar(args.concat, args.factorial_max, args.decimals)
@@ -123,6 +133,12 @@ def main():
     args = arguments()
     if args.kind == "examples":
         print(json.dumps([quality(e) for e in EXAMPLES], indent=2, ensure_ascii=False))
+        return
+    if args.kind == "balanced":
+        from balanced import run_balanced
+        cases = run_balanced(args)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        save_json(args.out, cases)
         return
     args.out.mkdir(parents=True, exist_ok=True)
     for c in configurations(args):

@@ -35,3 +35,6 @@ q6_triangle/modal_results/*/E*/highres/
 q6_triangle/modal_results/*/E*/genotypes/
 q6_triangle/modal_results/*/E*/*history*.csv
 q6_triangle/modal_results/*/E7/session_*/
+
+# Q5 plotting, pytest and compilation caches
+q5_hp3d/.cache/

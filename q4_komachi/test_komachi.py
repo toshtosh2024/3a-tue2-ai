@@ -6,6 +6,9 @@ from itertools import permutations
 from pathlib import Path
 import re
 import runpy
+import json
+import os
+import shutil
 
 import pytest
 
@@ -19,22 +22,29 @@ def budget():
     return Budget(20, 1024)
 
 
-def test_reference_solutions():
-    actual = mini_solutions()
-    assert len(actual) == 118
-    for item in actual:
-        expr, rhs = item.split(" = ")
+@pytest.fixture(scope="module")
+def mini_set():
+    return mini_solutions()
+
+
+def test_mini_count_and_every_witness(mini_set):
+    assert len(mini_set) == 118
+    for line in mini_set:
+        expr, rhs = line.split(" = ")
         assert rhs == "100"
-        assert [ch for ch in expr if ch.isdigit()] == list("1234567")
+        assert "".join(c for c in expr if c.isdigit()) == "1234567"
         assert exact(expr, factorial_max=0) == 100
-    materials_dir = Path(__file__).resolve().parent.parent / "materials"
+
+
+def test_reference_solutions(mini_set):
+    actual = mini_set
+    materials = Path(__file__).resolve().parent.parent / "materials"
+    if not all((materials / f).is_file() for f in ("depth2-1234.py", "breadth2-1234.py")):
+        pytest.skip("optional course files in materials/ are not redistributed")
     for filename in ("depth2-1234.py", "breadth2-1234.py"):
-        script = materials_dir / filename
-        if not script.exists():
-            continue
         stream = StringIO()
         with redirect_stdout(stream):
-            runpy.run_path(str(script))
+            runpy.run_path(str(Path(__file__).resolve().parent.parent / "materials" / filename))
         expected = set(re.findall(r"^\s*\d+個目: (.+)$", stream.getvalue(), re.M))
         assert len(expected) == 118
         assert actual == expected
@@ -150,3 +160,66 @@ def test_binary64_false_goal_is_rejected(monkeypatch):
     monkeypatch.setattr(Space, "children", children)
     result = solve(1, 1e-6, "bfs", "none", Grammar(), budget())
     assert result["rejected"] == 1 and result["status"] == "exhausted"
+
+
+def test_lookahead_improves_equal_cost_result():
+    old, new = [solve(9, .001, "astar", h, Grammar(), budget()) for h in ("h2", "h4")]
+    assert old["status"] == new["status"] == "found"
+    assert old["solution"] == new["solution"]
+    assert new["solution"]["g"] == 2
+    assert new["expanded"] < old["expanded"]
+    assert old["lookahead_ops"] == 0 < new["lookahead_ops"]
+
+
+def test_exhaustive_and_saved_search_results():
+    from audit import ROOT, audit_search, mini_certificate
+    checks = json.loads((ROOT / "results/certified/audit.json").read_text())
+    assert audit_search() == checks["search"]
+    assert [mini_certificate(4, "0.001"), mini_certificate(5, "0.0001")] == checks["exhaustive"]
+    assert all(r["hits"] == 0 for r in checks["exhaustive"])
+
+
+def test_saved_balanced_witnesses():
+    path = Path(__file__).resolve().parent / "results/certified/balanced.json"
+    data = json.loads(path.read_text())
+    assert {(r["n"], r["mode"]) for r in data} >= {(9, "ordered"), (9, "free")}
+    for case in data:
+        n, free = case["n"], case["mode"] == "free"
+        digits, cost = -1, -1
+        for r in case["pareto"]:
+            assert quality(r["expr"]) == r
+            seq = "".join(ch for ch in r["expr"] if ch.isdigit())
+            assert ("".join(sorted(seq)) if free else seq) == "123456789"[:n]
+            assert r["digits"] > digits and r["complexity"] > cost
+            digits, cost = r["digits"], r["complexity"]
+
+
+@pytest.mark.skipif(not shutil.which(os.environ.get("CXX", "c++")), reason="C++17 not installed")
+def test_balanced_against_full_cartesian_product(tmp_path):
+    from audit import exact_values
+    from balanced import build_binary, run_case
+    from math import isqrt
+    binary = build_binary(tmp_path)
+    for mode in ("ordered", "free"):
+        cap = 2
+        exact_by_digit = {}
+        orders = permutations("12345") if mode == "free" else ["12345"]
+        for order in orders:
+            text = "".join(order)
+            for split in (2, 3):
+                for a, ca in exact_values(text[:split], cap).items():
+                    for b, cb in exact_values(text[split:], cap).items():
+                        for op in OPS:
+                            if op == "/" and not b:
+                                continue
+                            x = arithmetic(op, a, b)
+                            d, scale = 0, 1
+                            while x.numerator * scale // x.denominator == isqrt(2 * scale**2):
+                                d += 1
+                                scale *= 10
+                            c = ca + cb + 1
+                            exact_by_digit[d] = min(c, exact_by_digit.get(d, c))
+        expected = sorted((c, d) for d, c in exact_by_digit.items()
+                          if all(cost > c for k, cost in exact_by_digit.items() if k > d))
+        case = run_case(binary, 5, cap, mode, 30)
+        assert [(r["complexity"], r["digits"]) for r in case["pareto"]] == expected
